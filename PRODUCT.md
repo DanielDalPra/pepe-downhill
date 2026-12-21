@@ -3,12 +3,12 @@
 ## Platform
 web
 ## Audience and job
-Daniel valida uma maquete do traçado antigo do Downhill do Pepe, Chapecó, antes das mudanças e do tornado. Primeira entrega: trecho observado no vídeo Perseguição ao Romeu. Não assumir que o vídeo cobre a pista inteira.
-## Capabilities and Constraints
-Modelo simples, navegação de inspeção, marcos por tempo de vídeo, edição e exportação de correções. Sem física de bicicleta nesta fase. Coordenadas e escala estimadas, georreferenciamento desconhecido, versão histórica a confirmar.
+Daniel valida a geometria do Downhill do Pepe, Chapecó, antes de trabalhar em gráficos e física de bicicleta.
+## Scope and evidence
+Alvo histórico: antes das mudanças e do tornado. A geometria inicial foi rejeitada e descartada. A versão atual usa a sequência de Daniel e a run do João Hodecker/JASC 2025; o trackwalk após as chuvas complementa as referências. Ver docs/referencias.md e docs/percurso-atual.md.
+## Capabilities and constraints
+Versão 3: gate, três mesas, bump baixo, curva90, duplo, curvas e bumps, mesa isolada, curva80, duplo, curva90, slalom, rock garden, curva90, corredor estreito, segundo rock garden e descampado. Sentido lateral corrigido após rejeição da inversão na v2. Proporções, raios, medidas e relevo permanecem aproximados. Sem física de bicicleta. Ajustes por setor, anotações locais e exportação JSON.
 ## Stack
-delegated: HTML, CSS e Three.js local para visualização 3D estática.
-## Evidence on Hand
-SIySmGByLKg, amostrado 0–40 s; WaYZ7yARErY amostrado 0–156 s e 84–100 s em detalhe; 9jC6QQwXqTs amostrado 0–360 s. Não houve análise do áudio. Arquivos de vídeo ficam fora do site.
-## Product Principles
-Geometria antes de acabamento. Evidência separada de estimativa. Revisão por trechos. Não inventar o restante da pista.
+HTML/CSS/Three.js estático. dist/app.js é a implementação atual. GitHub guarda histórico público; Sites publica separadamente o mesmo código.
+## Product principles
+Geometria antes do visual; evidência separada de estimativa; validar com quem conhece a pista; preservar o histórico e as referências.

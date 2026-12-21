@@ -1,0 +1,21 @@
+# Arquivos locais e mídias de referência
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.mp4
+*.webm
+*.mov
+*.m4a
+*.mp3
+*.tar.gz
+*.zip
+*.part
+*.ytdl
+.DS_Store
+Thumbs.db
+work/
+outputs/
