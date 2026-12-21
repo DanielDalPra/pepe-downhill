@@ -18,7 +18,7 @@ const initial=[
 let points=structuredClone(initial),notes={},saved;
 try{saved=JSON.parse(localStorage.getItem(key));if(saved?.points?.length===initial.length&&saved.points.every(p=>['x','y','z','w'].every(k=>Number.isFinite(p[k])))){points=saved.points;notes=saved.notes||{};}}catch{}
 let scene,camera,renderer,curve,trackGroup,markerGroup,treeGroup,selected=0,mode='orbit',progress=0,playing=false;
-const target=new THREE.Vector3(0,13,92);let theta=-0.65,phi=0.86,radius=235;
+const target=new THREE.Vector3(0,13,92);let theta=-1.15,phi=0.7,radius=165;
 const viewport=$('viewport'),clock=new THREE.Clock();let dragging=null;
 const status=s=>$('status').textContent=s;
 function persist(){try{localStorage.setItem(key,JSON.stringify({points,notes}));return true;}catch{status('Não foi possível salvar no navegador. Use Exportar revisão.');return false;}}
@@ -51,10 +51,11 @@ try{scene=new THREE.Scene();scene.background=new THREE.Color('#e3e8eb');camera=n
 }catch(e){$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Não foi possível abrir a cena 3D. Ative a aceleração gráfica do navegador e recarregue.';console.error(e);}
 initial.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${String(i+1).padStart(2,'0')} · ${p.name}`;$('landmark').appendChild(o)});updatePanel();
 $('landmark').onchange=()=>{selected=+$('landmark').value;seek(selected/(points.length-1));if(mode==='orbit'){const p=points[selected];target.set(p.x,p.y,p.z);radius=35;}build();};
-$('orbit').onclick=()=>{playing=false;$('play').textContent='Iniciar percurso';setMode('orbit')};$('ride').onclick=()=>setMode('ride');$('top').onclick=()=>{setMode('orbit');target.set(0,13,92);theta=0;phi=.06;radius=240};$('resetView').onclick=()=>{setMode('orbit');target.set(0,13,92);theta=-.65;phi=.86;radius=235};
+$('orbit').onclick=()=>{playing=false;$('play').textContent='Iniciar percurso';setMode('orbit')};$('ride').onclick=()=>setMode('ride');$('top').onclick=()=>{setMode('orbit');target.set(0,13,92);theta=0;phi=.06;radius=240};$('resetView').onclick=()=>{setMode('orbit');target.set(0,13,92);theta=-1.15;phi=.7;radius=165};
 $('progress').oninput=()=>seek(+$('progress').value/1000);$('play').onclick=()=>{if(progress>=1)seek(0);playing=!playing;if(playing)setMode('ride');$('play').textContent=playing?'Pausar percurso':'Continuar percurso'};$('trees').onchange=()=>treeGroup.visible=$('trees').checked;
 $('apply').onclick=()=>{const v=['editX','editY','editZ','editWidth'].map(id=>$(id).value.trim()===''?NaN:Number($(id).value));if(v.some(n=>!Number.isFinite(n)||Math.abs(n)>10000)||v[3]<.75||v[3]>12){status('Informe posições válidas e largura entre 0,75 e 12.');return;}Object.assign(points[selected],{x:v[0],y:v[1],z:v[2],w:v[3]});build();seek(progress);if(persist())status('Geometria ajustada e salva neste navegador.')};
 $('saveNote').onclick=()=>{notes[selected]=$('notes').value;if(persist())status('Anotação salva neste navegador.')};
 $('export').onclick=()=>{notes[selected]=$('notes').value;persist();const data={version:1,title:'Pepe — revisão do traçado',scope:'Trecho do clipe, não pista completa. Coordenadas estimadas.',source:'https://www.youtube.com/watch?v=SIySmGByLKg',points,notes,exportedAt:new Date().toISOString()};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='pepe-revisao.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);status('Revisão exportada. Envie o arquivo no chat para aplicarmos as correções.')};
 $('restore').onclick=()=>{if(!confirm('Restaurar a geometria e apagar as anotações deste estudo? Exporte antes se quiser guardá-las.'))return;points=structuredClone(initial);notes={};selected=0;build();seek(0);persist();status('Maquete inicial restaurada.')};
 $('panelToggle').onclick=()=>{document.body.classList.toggle('panel-hidden');$('panelToggle').setAttribute('aria-expanded',!document.body.classList.contains('panel-hidden'))};if(innerWidth<760){document.body.classList.add('panel-hidden');$('panelToggle').setAttribute('aria-expanded','false');}
+
