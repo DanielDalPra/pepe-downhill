@@ -1,0 +1,2 @@
+# Estudo geométrico
+Modo Operate. Canvas ocupa a área principal, painel lateral de marcos e referências, barra inferior de percurso. Interface branca sobre cena cinza clara, pista em argila, trecho selecionado azul. Tipografia do sistema para os controles. Sem decoração de cenário; árvores são cilindros de referência aproximados. Em telas estreitas painel recolhível. Foco visível, botões rotulados, animação iniciada pelo usuário.
