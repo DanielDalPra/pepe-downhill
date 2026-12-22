@@ -1,0 +1,8 @@
+/** Vento e pneus sintetizados na hora. */
+export class Som {
+  private c?: AudioContext; private v?: GainNode; private p?: GainNode; private f?: BiquadFilterNode; mudo = false;
+  iniciar() { if (this.c) { void this.c.resume(); return; } try { const c = this.c = new AudioContext(), b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const via = (tipo: BiquadFilterType, fr: number) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = tipo; f.frequency.value = fr; g.gain.value = 0; s.connect(f).connect(g).connect(c.destination); s.start(); return { f, g }; }; const a = via('bandpass', 500), e = via('lowpass', 190); this.f = a.f; this.v = a.g; this.p = e.g; } catch { /* sem áudio, segue o jogo */ } }
+  atualizar(vel: number, chao: boolean, derrapa: number) { if (!this.c) return; const t = this.c.currentTime, k = this.mudo ? 0 : 1; this.v!.gain.setTargetAtTime(k * Math.min(.12, vel * vel * .0006), t, .1); this.f!.frequency.setTargetAtTime(300 + vel * 45, t, .1); this.p!.gain.setTargetAtTime(k * (chao ? Math.min(.38, vel * .03) + derrapa * .2 : 0), t, .04); }
+  batida(f: number) { if (!this.c || this.mudo) return; const o = this.c.createOscillator(), g = this.c.createGain(), t = this.c.currentTime; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(35, t + .15); g.gain.setValueAtTime(Math.min(.5, f * .08), t); g.gain.exponentialRampToValueAtTime(.001, t + .2); o.connect(g).connect(this.c.destination); o.start(); o.stop(t + .22); }
+  silenciar() { this.atualizar(0, false, 0); }
+}
