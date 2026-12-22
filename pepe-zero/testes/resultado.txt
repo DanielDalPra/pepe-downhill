@@ -1,0 +1,22 @@
+ok    malha acompanha a superfície analítica no leito | erro máx 0.126 m
+ok    sem degraus soltos entre blocos | maior salto em 10 cm 0.300 m
+ok    curva 1 direita ~90 | 87°
+ok    curva 2 esquerda ~80 | -60°
+ok    curva 3 esquerda 90 | -99°
+ok    curva 4 direita | 139°
+ok    direita do piloto é +X na largada
+ok    parado com freio, suspensão assenta | dy -0.001
+ok    esterço esquerda | -29°
+ok    esterço direita | 28°
+ok    Mesa 1: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.1 m, 0.90 s 
+ok    Mesa 2: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 6.9 m, 0.85 s 
+ok    Mesa 3: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 6.9 m, 0.87 s 
+ok    Duplo 1 aberto: voo depende da velocidade | 5 m/s → 1.6 m, 0.35 s   9.5 m/s → 3.6 m, 0.42 s 
+ok    Mesa isolada: voo depende da velocidade | 6 m/s → 0.0 m, 0.00 s   12 m/s → 6.9 m, 0.63 s 
+ok    Duplo 2: voo depende da velocidade | 5 m/s → 1.5 m, 0.35 s   9.5 m/s → 3.7 m, 0.48 s 
+ok    Rampa cinza: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   9 m/s → 3.0 m, 0.37 s 
+ok    Duplo 1 aberto: curto a 7 m/s, passa o vão a 11 m/s | vão 4.4 m, 2.7 m aterrissagem, 6.6 m
+ok    Duplo 2: curto a 7 m/s, passa o vão a 11 m/s | vão 3.6 m, 2.3 m aterrissagem, 7.9 m
+ok    segurando só W sai da linha | sai em t≈22.4 do vídeo, fim: fora
+ok    percurso inteiro é pilotável até a estrada | 113.3 s, quedas 0 
+ok    piloto de teste termina com no máximo 2 quedas
