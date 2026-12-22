@@ -1,0 +1,92 @@
+﻿setor;video;tempo_s;frame;posicao;descricao_observada;interpretacao;giro_da_camera;inclinacao_da_bike;direcao_da_trilha;confianca;duvida
+1 Gate;run João Hodecker (DRSvidokiHG);4;120;;Plataforma de tábuas no sentido da descida, corrimão à esquerda, paletes à esquerda;Largada elevada de madeira;não medido;;;alta;Altura da plataforma estimada em 1,5 a 2 m
+1 Gate;run João Hodecker (DRSvidokiHG);9,6;288;;Rampa com tábuas atravessadas, anteparo à direita;Saída da plataforma;câmera 16° à direita da trilha;;;alta;
+1 Gate;run João Hodecker (DRSvidokiHG);10,4;312;;Fila de blocos de madeira à esquerda da pista;Marco reconhecível da largada;câmera 8° à direita da trilha;;;alta;
+1 Gate;run João Hodecker (DRSvidokiHG);11,2;336;;Lombada de terra com o topo arredondado;Primeira lombada, sem tapete;câmera 4° à direita da trilha;;;alta;Não aparece na lista de 18 setores
+2 Mesa 1;run João Hodecker (DRSvidokiHG);12,3;369;decolagem;Rampa com tapete bege e laterais de terra;Mesa 1;câmera 4° à direita da trilha;;;alta;Altura e largura pela proporção do quadro
+3 Mesa 2;run João Hodecker (DRSvidokiHG);14,1;423;decolagem;Segunda rampa com tapete bege;Mesa 2;alinhada com a trilha;;;alta;
+4 Mesa 3;run João Hodecker (DRSvidokiHG);16;480;decolagem;Terceira rampa com tapete bege, manchas de barro;Mesa 3;alinhada com a trilha;;;alta;
+5 Bump baixo;run João Hodecker (DRSvidokiHG);17,9;537;;Quarta peça com tapete, mais baixa, topo rachado;Tratada como o bump baixo, conforme a correção de Daniel;alinhada com a trilha;;;média;É esta peça que Daniel chama de bump baixo?
+5 Bump baixo;run João Hodecker (DRSvidokiHG);19,4;582;;Ondulação na sombra das árvores;Ondulação leve;alinhada com a trilha;;;média;
+5 Bump baixo;run João Hodecker (DRSvidokiHG);22,9;687;;Morro de terra largo, sem tapete;Lombada alta separada das mesas;alinhada com a trilha;;;alta;Pode ser este o bump que Daniel descreveu
+5 Bump baixo;run João Hodecker (DRSvidokiHG);24,7;741;;Última crista antes da mata;Ondulação leve;alinhada com a trilha;;;média;
+6 Curva 1;run João Hodecker (DRSvidokiHG);26,5;795;;Tronco à esquerda com placa preta, touceira de troncos à direita, muros de pedra com musgo dos dois lados;Portal da mata;alinhada com a trilha;;;alta;
+6 Curva 1;run João Hodecker (DRSvidokiHG);26,4;792;entrada;Portal entre os muros;Curva 1: começo do giro;câmera 4° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 0°;alta;
+6 Curva 1;run João Hodecker (DRSvidokiHG);27,4;822;ápice;Apoio de terra à esquerda;Curva 1: apoio no lado de fora (esquerda);câmera 5° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 39° acumulados;alta;
+6 Curva 1;run João Hodecker (DRSvidokiHG);28,4;852;saída;Clareira aberta à direita;Curva 1: fim do giro;câmera 11° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 82° no total;alta;
+7 Duplo 1;run João Hodecker (DRSvidokiHG);29,2;876;decolagem;Vão coberto por tábuas atravessadas;Duplo 1 com ponte de tábuas nesta descida;alinhada com a trilha;;;alta;Versão alvo com ou sem tábuas?
+7 Duplo 1;perseguição ao Romeu;13;780;;O mesmo salto aparece aberto, com a face da recepção escura;Duplo 1 sem tábuas em outra época;não medido;;;média;Data do vídeo desconhecida
+7 Duplo 1;trackwalk do Vini após chuva;12;288;;Muro, apoio com lona e o salto vistos a pé;Confere a ordem muro, apoio, duplo;não medido;;;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);28,6;858;entrada;Saída das tábuas;Esquerda suave: começo do giro;câmera 12° à esquerda da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);30;900;ápice;Muro baixo de pedra à esquerda;Esquerda suave: apoio no lado de fora (direita);alinhada com a trilha;não medida, a câmera balança com o piloto;esquerda, 15° acumulados;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);31,4;942;saída;Trilha contorna a clareira;Esquerda suave: fim do giro;câmera 11° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 39° no total;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);31,6;948;entrada;Bump leve;Direita ampla: começo do giro;câmera 10° à direita da trilha;não medida, a câmera balança com o piloto;direita, 0°;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);33,8;1014;ápice;Tronco claro à direita;Direita ampla: apoio no lado de fora (esquerda);câmera 8° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 33° acumulados;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);36;1080;saída;Muro com musgo à esquerda;Direita ampla: fim do giro;câmera 11° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 55° no total;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);38;1140;entrada;Touceira à direita;Direita antes da mesa: começo do giro;alinhada com a trilha;não medida, a câmera balança com o piloto;direita, 0°;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);38,8;1164;ápice;Apoio leve à esquerda;Direita antes da mesa: apoio no lado de fora (esquerda);câmera 9° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 18° acumulados;média;
+8 Curvas e bumps;run João Hodecker (DRSvidokiHG);39,8;1194;saída;Reta curta para a mesa;Direita antes da mesa: fim do giro;câmera 10° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 22° no total;média;
+9 Mesa isolada;run João Hodecker (DRSvidokiHG);41;1230;decolagem;Mesa larga de terra, barranco cortado e arbusto à direita, sombra do piloto na rampa;Mesa isolada ao sol;câmera 5° à direita da trilha;;;alta;
+9 Mesa isolada;trackwalk do Vini após chuva;150;3600;;Mesa vista a pé;Mesma peça;não medido;;;média;
+10 Curva 2;run João Hodecker (DRSvidokiHG);42;1260;entrada;Tronco grande e claro à direita;Curva 2: começo do giro;câmera 9° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;alta;
+10 Curva 2;run João Hodecker (DRSvidokiHG);44,4;1332;ápice;Pedra com musgo à esquerda;Curva 2: apoio no lado de fora (direita);câmera 20° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 46° acumulados;alta;
+10 Curva 2;run João Hodecker (DRSvidokiHG);46,4;1392;saída;Tronco em V à direita;Curva 2: fim do giro;câmera 14° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 66° no total;alta;Odometria dá menos que os cerca de 80° citados por Daniel
+11 Duplo 2;run João Hodecker (DRSvidokiHG);45,9;1377;;Monte de terra do centro para a direita, piloto passa pela esquerda;Duplo 2 com linha de contorno à esquerda;câmera 14° à direita da trilha;;;média;Na run o salto não foi feito, então vão e recepção vêm dos outros vídeos
+11 Duplo 2;perseguição ao Romeu;31;1860;;Monte com vão perto do tronco em V;Duplo 2 usado como salto;não medido;;;média;Forma difere da run
+11 Duplo 2;trackwalk do Vini após chuva;195;4680;;Monte e apoio com lona logo depois;Duplo 2 e curva 3;não medido;;;média;
+12 Curva 3;run João Hodecker (DRSvidokiHG);47,4;1422;entrada;Fim do monte;Curva 3: começo do giro;alinhada com a trilha;não medida, a câmera balança com o piloto;esquerda, 0°;alta;
+12 Curva 3;run João Hodecker (DRSvidokiHG);48,5;1455;ápice;Apoio alto à direita com lona;Curva 3: apoio no lado de fora (direita);câmera 13° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 47° acumulados;alta;
+12 Curva 3;run João Hodecker (DRSvidokiHG);49,6;1488;saída;Fila de pedras à direita;Curva 3: fim do giro;câmera 22° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 92° no total;alta;
+13 Slalom;run João Hodecker (DRSvidokiHG);50;1500;entrada;Pedras com musgo à direita;Slalom 1: começo do giro;câmera 21° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;média;
+13 Slalom;run João Hodecker (DRSvidokiHG);51;1530;ápice;Troca de apoio;Slalom 1: apoio no lado de fora (direita);câmera 16° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 20° acumulados;média;
+13 Slalom;run João Hodecker (DRSvidokiHG);52;1560;saída;Muro com musgo à vista;Slalom 1: fim do giro;câmera 19° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 52° no total;média;
+13 Slalom;run João Hodecker (DRSvidokiHG);52;1560;entrada;Muro de pedra com musgo do lado de dentro;Slalom 2: começo do giro;câmera 19° à direita da trilha;não medida, a câmera balança com o piloto;direita, 0°;alta;
+13 Slalom;run João Hodecker (DRSvidokiHG);53,2;1596;ápice;Contorno do muro;Slalom 2: apoio no lado de fora (esquerda);câmera 5° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 45° acumulados;alta;
+13 Slalom;run João Hodecker (DRSvidokiHG);55;1650;saída;Lombo;Slalom 2: fim do giro;câmera 15° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 92° no total;alta;
+13 Slalom;run João Hodecker (DRSvidokiHG);55,2;1656;entrada;Pedras à esquerda;Slalom 3: começo do giro;câmera 8° à esquerda da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;média;
+13 Slalom;run João Hodecker (DRSvidokiHG);57;1710;ápice;Lajes no meio da pista;Slalom 3: apoio no lado de fora (direita);câmera 8° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 28° acumulados;média;
+13 Slalom;run João Hodecker (DRSvidokiHG);59;1770;saída;Tronco inclinado à direita;Slalom 3: fim do giro;câmera 14° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 55° no total;média;
+14 Rock garden 1;run João Hodecker (DRSvidokiHG);56,4;1692;;Lajes claras no centro, pedras com musgo à esquerda, tronco inclinado à direita;Linha central pelas lajes;câmera 10° à direita da trilha;;;alta;Posição de pedra miúda é aproximada
+14 Rock garden 1;run João Hodecker (DRSvidokiHG);58,5;1755;;Degrau de pedras, dois troncos inclinados à direita;Segundo degrau;câmera 14° à direita da trilha;;;média;Quadros borrados
+14 Rock garden 1;run João Hodecker (DRSvidokiHG);62,1;1863;;Raízes atravessadas à esquerda, laje à direita;Degrau de raízes com escolha de linha;alinhada com a trilha;;;média;
+14 Rock garden 1;run João Hodecker (DRSvidokiHG);65,7;1971;;Laje no centro antes da curva;Último degrau;câmera 3° à direita da trilha;;;média;
+14 Rock garden 1;trackwalk do Vini após chuva;300;7200;;Trechos de pedra e raiz a pé;Rock garden 1, correspondência geral;não medido;;;baixa;Pedras não foram casadas uma a uma
+15 Curva 4;run João Hodecker (DRSvidokiHG);66,2;1986;entrada;Laje;Curva 4: começo do giro;câmera 4° à direita da trilha;não medida, a câmera balança com o piloto;direita, 0°;alta;
+15 Curva 4;run João Hodecker (DRSvidokiHG);67,8;2034;ápice;Apoio longo à esquerda com lona, pessoa em pé na borda;Curva 4: apoio no lado de fora (esquerda);câmera 12° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 77° acumulados;alta;
+15 Curva 4;run João Hodecker (DRSvidokiHG);69,6;2088;saída;Troncos finos à esquerda;Curva 4: fim do giro;câmera 17° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 134° no total;alta;"Daniel cita cerca de 90°; a odometria mede bem mais"
+16 Corredor;run João Hodecker (DRSvidokiHG);70,6;2118;entrada;Pedra grande com musgo;Curva 5, fora da lista: começo do giro;câmera 6° à esquerda da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;alta;
+16 Corredor;run João Hodecker (DRSvidokiHG);73;2190;ápice;Apoio à direita com lona;Curva 5, fora da lista: apoio no lado de fora (direita);câmera 21° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 91° acumulados;alta;
+16 Corredor;run João Hodecker (DRSvidokiHG);74,2;2226;saída;Pilha de pedras à direita;Curva 5, fora da lista: fim do giro;câmera 20° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 136° no total;alta;Curva forte que não está nos 18 setores
+16 Corredor;run João Hodecker (DRSvidokiHG);75,5;2265;;Troncos finos perto da linha à esquerda, 75,3 a 76,5 s;Passagem apertada;alinhada com a trilha;;;alta;
+16 Corredor;run João Hodecker (DRSvidokiHG);76,9;2307;;Tronco avermelhado à direita;Marco reconhecível;câmera 6° à direita da trilha;;;alta;
+16 Corredor;trackwalk do Vini após chuva;540;12960;;Corredor e tronco avermelhado a pé;Mesmo trecho;não medido;;;média;
+17 Rock garden 2;run João Hodecker (DRSvidokiHG);77,3;2319;;Lajes e pedras espalhadas, luz entrando no fim da mata;Rock garden 2;alinhada com a trilha;;;alta;
+17 Rock garden 2;run João Hodecker (DRSvidokiHG);79,2;2376;;Pedra grande com musgo à esquerda;Último degrau;câmera 12° à direita da trilha;;;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);81,9;2457;;Mourões de cerca dos dois lados, apoio à direita;Saída da mata;câmera 5° à direita da trilha;;;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);84,4;2532;entrada;Travessia da encosta;Descampado 1: começo do giro;câmera 19° à direita da trilha;não medida, a câmera balança com o piloto;direita, 0°;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);85,8;2574;ápice;Apoio alto à esquerda com lona;Descampado 1: apoio no lado de fora (esquerda);câmera 6° à direita da trilha;não medida, a câmera balança com o piloto;direita, 35° acumulados;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);87;2610;saída;Volta pela encosta;Descampado 1: fim do giro;câmera 18° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 105° no total;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);90,2;2706;entrada;Encosta aberta;Descampado 2: começo do giro;câmera 7° à esquerda da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;média;
+18 Descampado;run João Hodecker (DRSvidokiHG);91;2730;ápice;Pedras no meio da curva;Descampado 2: apoio no lado de fora (direita);câmera 4° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 40° acumulados;média;
+18 Descampado;run João Hodecker (DRSvidokiHG);91,8;2754;saída;Emenda na próxima;Descampado 2: fim do giro;câmera 20° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 102° no total;média;
+18 Descampado;run João Hodecker (DRSvidokiHG);91,8;2754;entrada;Emenda;Descampado 3: começo do giro;câmera 20° à direita da trilha;não medida, a câmera balança com o piloto;direita, 0°;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);92,8;2784;ápice;Capim alto por dentro, lona no apoio;Descampado 3: apoio no lado de fora (esquerda);câmera 14° à direita da trilha;não medida, a câmera balança com o piloto;direita, 8° acumulados;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);94;2820;saída;Travessia;Descampado 3: fim do giro;câmera 18° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 58° no total;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);97,3;2919;entrada;Travessia;Descampado 4: começo do giro;câmera 14° à esquerda da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);98,2;2946;ápice;Apoio à direita com lona, capim e terra revirada por dentro;Descampado 4: apoio no lado de fora (direita);alinhada com a trilha;não medida, a câmera balança com o piloto;esquerda, 30° acumulados;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);99,5;2985;saída;Crista;Descampado 4: fim do giro;câmera 20° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 133° no total;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);102,2;3066;entrada;Terra solta à esquerda;Descampado 5: começo do giro;alinhada com a trilha;não medida, a câmera balança com o piloto;direita, 0°;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);103,2;3096;ápice;Apoio à esquerda na sombra;Descampado 5: apoio no lado de fora (esquerda);câmera 9° à direita da trilha;não medida, a câmera balança com o piloto;direita, 17° acumulados;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);104,4;3132;saída;Reta para a manta;Descampado 5: fim do giro;câmera 24° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 136° no total;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);107,3;3219;entrada;Saída da rampa com manta;Descampado 6: começo do giro;câmera 9° à esquerda da trilha;não medida, a câmera balança com o piloto;esquerda, 0°;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);108,6;3258;ápice;Maior apoio da pista, com lona em toda a borda;Descampado 6: apoio no lado de fora (direita);câmera 12° à esquerda da trilha;não medida, a câmera balança com o piloto;esquerda, 11° acumulados;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);110;3300;saída;Crista;Descampado 6: fim do giro;câmera 4° à direita da trilha;não medida, a câmera balança com o piloto;esquerda, 131° no total;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);112;3360;entrada;Crista;Descampado 7: começo do giro;câmera 5° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 0°;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);113,2;3396;ápice;Apoio à esquerda com lona, cascalho no chão;Descampado 7: apoio no lado de fora (esquerda);câmera 11° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 32° acumulados;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);114,5;3435;saída;Reta final;Descampado 7: fim do giro;câmera 35° à esquerda da trilha;não medida, a câmera balança com o piloto;direita, 155° no total;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);106;3180;decolagem;Rampa com manta cinza, troncos cortados e pedras nas bordas;Salto do descampado;câmera 17° à esquerda da trilha;;;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);119,5;3585;;Trilha funda entre barrancos, cerca e estrada de terra à frente;Reta final;câmera 7° à esquerda da trilha;;;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);120,6;3618;;Barranco curto até a estrada;Descida para a estrada;câmera 5° à esquerda da trilha;;;alta;
+18 Descampado;run João Hodecker (DRSvidokiHG);122;3660;;Piloto vira à esquerda na estrada e para;A evidência da chegada termina aqui;câmera 68° à esquerda da trilha;;;alta;Linha de chegada oficial não aparece
+18 Descampado;perseguição ao Romeu;2;120;;Descampado e saída da mata em perseguição;Mesma sequência de travessias;não medido;;;média;
+18 Descampado;trackwalk do Vini após chuva;610;14640;;Área aberta, fita de isolamento;Fim da caminhada;não medido;;;média;
