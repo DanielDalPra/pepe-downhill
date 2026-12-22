@@ -1,4 +1,4 @@
 ok    Duplo 1 com tábuas em duas velocidades | 4 m/s → 0.0 m ; 9 m/s → 3.5 m 
 ok    Mesa isolada em duas velocidades | 5 m/s → 0.0 m ; 11 m/s → 5.5 m 
-ok    Duplo 2 em duas velocidades | 5 m/s → 0.0 m ; 11 m/s → 7.6 m 
+ok    Duplo 2 em duas velocidades | 5 m/s → 0.0 m ; 11 m/s → 7.9 m 
 ok    corredor apertado | quedas 0

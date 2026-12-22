@@ -1,3 +1,9 @@
-FALHA descida completa no teclado até a estrada | 219.16 s, quedas 0, voltas com T 35, t 46.6
-FALHA recorde guardado neste modo
+ok    descida completa no teclado até a estrada | 131.44 s, quedas 1, voltas com T 1, t 121.2
+ok    recorde guardado neste modo
+ok    R recomeça depois da chegada
+ok    descida completa no teclado até a estrada | 130.73 s, quedas 1, voltas com T 0, t 121.2
+ok    recorde guardado neste modo
+ok    R recomeça depois da chegada
+ok    descida completa no teclado até a estrada | 136.18 s, quedas 2, voltas com T 0, t 121.2
+ok    recorde guardado neste modo
 ok    R recomeça depois da chegada

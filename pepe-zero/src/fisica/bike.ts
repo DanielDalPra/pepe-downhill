@@ -72,11 +72,13 @@ export class Bike {
       if (this.noAr > .12) { this.ultimoVoo = this.noAr; this.voos.push({ s: this.s0, t: this.noAr, dist: Math.hypot(this.x - this.x0, this.z - this.z0) }); this.impacto = pico; if (pico > 6.2) this.queda = 'aterrissagem'; }
       this.noAr = 0;
       if (Math.abs(this.pitch) > 1.15) this.queda = 'tombo';
-      if (contatos === 2 && Math.abs(this.proj.l) < this.t.larg(this.proj.s) / 2 && this.proj.s > this.seguroS + 6 && this.derrapa < .3) this.seguroS = this.proj.s;
+      if (contatos === 2 && Math.abs(this.proj.l) < this.t.larg(this.proj.s) / 2 && this.proj.s > this.seguroS + 6 && this.derrapa < .3 && this.plano(this.proj.s)) this.seguroS = this.proj.s;
     }
     if (v > .8) for (const q of this.t.troncosPerto(this.x, this.z)) { const dx = this.x - q.x, dz = this.z - q.z, d = Math.hypot(dx, dz), R = q.r + .24; if (d < R) { const nx = dx / d, nz = dz / d, vn = this.vx * nx + this.vz * nz; if (vn < -3.2) this.queda = 'tronco'; if (vn < 0) { this.vx -= vn * nx * 1.2; this.vz -= vn * nz * 1.2; } this.x = q.x + nx * R; this.z = q.z + nz * R; } }
     if (this.proj.d > 13 && this.proj.s < S1 - 3) this.queda = 'fora';
   }
+  /** Ponto de volta nunca fica em cima de salto, dentro de vão ou colado na rampa. */
+  private plano(s: number) { return !this.t.pecas.some(q => (q.o.tipo === 'duplo' || q.o.tipo === 'mesa' || q.o.tipo === 'degrau' || (q.o.tipo === 'rolo' && q.o.h > .5)) && s > q.a - 2.5 && s < q.b + .5); }
   private piso(x: number, z: number, p: Proj): [number] { void x; void z; const w = this.t.larg(p.s) / 2, a = Math.abs(p.l); return [a < w + .3 ? 1 : a > w + 1.2 ? this.apoio(p) : Math.max(this.apoio(p), 1 - (a - w - .3) / .9)]; }
   private apoio(p: Proj) { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b && p.l * q.o.lado > 0) return 1; return 0; }
 }

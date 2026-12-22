@@ -64,12 +64,13 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Verificação | Resultado |
 |---|---|
 | Largada, pausa, R, T e inspeção por setor | passou |
+| Voltar com T depois de parar num vão | deixa seguir em todos os saltos e degraus; antes desta correção a volta podia cair dentro do vão do Duplo 2 |
 | Curva 1 com A e com D | gira para o lado certo |
 | Segurar só W | sai da pista antes da curva 1 |
 | Mesas e Duplo 1 com tábuas, devagar e rápido | o voo muda com a velocidade |
 | Duplo 1 aberto e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
 | Corredor estreito | passou sem queda |
-| Descida completa por teclado, com freio assistido | chegou à estrada em 129 e 131 s, com 1 e 3 quedas |
+| Descida completa por teclado, com freio assistido | três seguidas até a estrada, de 131 a 136 s, com 1 ou 2 quedas cada |
 | Descida completa na simulação de física | 113 s sem queda; a run leva cerca de 112 s |
 | Quadros por segundo | 144 em quatro trechos; 99% dos quadros em até 7,1 ms |
 

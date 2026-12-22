@@ -18,5 +18,6 @@ ok    Rampa cinza: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   9 m/s �
 ok    Duplo 1 aberto: curto a 7 m/s, passa o vão a 11 m/s | vão 4.4 m, 2.7 m aterrissagem, 6.6 m
 ok    Duplo 2: curto a 7 m/s, passa o vão a 11 m/s | vão 3.6 m, 2.3 m aterrissagem, 7.9 m
 ok    segurando só W sai da linha | sai em t≈22.4 do vídeo, fim: fora
+ok    voltar ao ponto seguro sempre deixa seguir
 ok    percurso inteiro é pilotável até a estrada | 113.3 s, quedas 0 
 ok    piloto de teste termina com no máximo 2 quedas
