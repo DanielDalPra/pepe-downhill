@@ -54,22 +54,24 @@ addEventListener('keydown', e => {
   if (k === 'r' && (estado === 'corrida' || estado === 'fim' || estado === 'pausa')) largar();
   if (k === 't' && estado === 'corrida') voltar(); if (estado === 'inspecao') { if (k === 'v') cima = !cima; if (k === 'b') largar(inspS, 4); }
 });
-addEventListener('keyup', e => teclas.delete(e.key.toLowerCase())); addEventListener('blur', () => { teclas.clear(); if (estado === 'corrida' && !captura) mudar('pausa'); });
+addEventListener('keyup', e => teclas.delete(e.key.toLowerCase())); const saiu = () => { teclas.clear(); if (estado === 'corrida' && !captura) mudar('pausa'); }; addEventListener('blur', saiu); document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); });
 let voltaS = -99;
 /** Volta ao último ponto seguro. Se o jogador trava de novo ali perto, recua mais 8 m. */
 function voltar() { preso = 0; const s = Math.abs(bike.seguroS - voltaS) < 3 && bike.proj.s < voltaS + 14 ? Math.max(-4.3, voltaS - 8) : bike.seguroS; voltaS = s; bike.por(s, s > 6 ? 5 : 0); guarda(); quedaT = 0; camY = bike.y; corpoV = corpoZ = 0; aviso(''); if (largou) quedas++; }
 const tem = (...k: string[]) => k.some(x => teclas.has(x));
 function comando(dt: number): Comando { const alvo = (tem('d', 'arrowright') ? 1 : 0) - (tem('a', 'arrowleft') ? 1 : 0); direcao += (alvo - direcao) * Math.min(1, dt * (alvo ? 8 : 11)); const f = tem('s', ' ', 'arrowdown') ? 1 : 0; return { pedal: tem('w', 'arrowup') ? 1 : 0, direcao, freio: Math.max(f, op.assistido ? freioAssistido(bike) : 0) }; }
 const NOMES: Record<string, string> = { tronco: 'Pegou a árvore', aterrissagem: 'Recepção forte demais', tombo: 'Capotou', fora: 'Saiu da pista' };
-function corrida(dt: number) {
-  if (quedaT > 0) { quedaT -= dt; if (largou) crono += dt; if (quedaT <= 0) voltar(); return; }
-  acum += Math.min(dt, .1);
+/** real: tempo que passou de verdade desde o último quadro. A física simula no máximo 0,1 s por quadro; numa travada o resto entra só no relógio, para não dar vantagem. */
+function corrida(real: number) {
+  if (quedaT > 0) { quedaT -= real; if (largou) crono += real; if (quedaT <= 0) voltar(); return; }
+  const dt = Math.min(real, .1), perdido = real - dt, corria = largou; if (corria) crono += perdido; acum += dt;
   while (acum >= DT) { acum -= DT; const ar = bike.noAr; guarda(); bike.passo(comando(DT)); if (ar > .15 && !bike.noAr) { batida = Math.min(.12, bike.impacto * .02); som.batida(bike.impacto); }
     if (!largou && bike.proj.s > -3.2) { largou = true; aviso(''); } if (largou) crono += DT;
     if (largou) { const antes = preso; preso = bike.vel < .5 && tem('w', 'arrowup') ? preso + DT : 0; if (preso > 1.5 && antes <= 1.5) aviso('Travou? T volta ao último ponto seguro'); if (!preso && antes > 1.5) aviso(''); }
     if (bike.queda) { quedaT = 1; aviso(NOMES[bike.queda]); break; }
     if (prox < parciais.length && bike.proj.s >= sDeT(parciais[prox])) { minhas.push(crono); const r = recorde(); if (!treino) { const d = r ? crono - r.parciais[prox] : NaN; $('parcial').textContent = `Parcial ${prox + 1}  ${fmt(crono)}${Number.isFinite(d) ? `  ${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(2).replace('.', ',')}` : ''}`; } prox++; }
     if (bike.proj.s >= sDeT(tChegada)) { const r = recorde(), novo = !treino && (!r || crono < r.total); if (novo) gravar(chaveRec(), { total: crono, parciais: minhas }); mudar('fim'); $('estado').textContent = treino ? `Trecho em ${fmt(crono)}. Treino não vale recorde.` : `${fmt(crono)}${novo ? ', recorde neste modo' : ''}. Quedas: ${quedas}.`; aviso(''); break; } }
+  if (!corria && largou) crono += perdido;
 }
 function camera(dt: number) {
   if (estado === 'inspecao') { const v = (tem('shift') ? 22 : 7) * dt; if (tem('d', 'arrowright', 'arrowup')) inspS += v; if (tem('a', 'arrowleft', 'arrowdown')) inspS -= v; if (tem('w')) inspAlt = Math.min(12, inspAlt + dt * 2); if (tem('s')) inspAlt = Math.max(.6, inspAlt - dt * 2); inspS = Math.max(-5, Math.min(sDeT(122), inspS)); const p = ponto(inspS), q = projetar(p.x, p.z), y = terreno.chao(p.x, p.z, q), t = tDeS(inspS), se = [...setores].reverse().find(o => t >= o.t - .05) ?? setores[0], cf = cam.fov; if (cima) { cam.position.set(p.x, y + 55, p.z); cam.rotation.set(-Math.PI / 2 + .001, -p.h, 0); } else { cam.position.set(p.x, y + inspAlt, p.z); cam.rotation.set(-.32, -p.h, 0); } cam.fov = 80; if (cf !== 80) cam.updateProjectionMatrix(); $('legenda').textContent = `Setor ${se.n}, ${se.nome}. Vídeo da run em ${t.toFixed(1).replace('.', ',')} s, metro ${Math.max(0, inspS).toFixed(0)}. Esc volta.`; mundo.seguirSol(p.x, p.y, p.z, p.h); return; }
@@ -91,10 +93,10 @@ function camera(dt: number) {
 const quadros: number[] = []; let escala = 1, soma = 0, conta = 0, folga = 0, subidas = 0;
 /** Se a placa não segura uns 85 quadros por segundo, baixa a nitidez aos poucos. Com folga por uns 3 segundos ela volta, no máximo quatro vezes, para não ficar oscilando. */
 function ajustaNitidez(ms: number) { if (estado !== 'corrida' || ms > 90) return; soma += ms; if (++conta < 50) return; const m = soma / conta; soma = conta = 0; const muda = () => rend.setPixelRatio(Math.min(devicePixelRatio, leve ? 1 : 1.5) * escala); folga = m < 9.2 ? folga + 1 : 0; if (folga > 7 && escala < 1 && subidas < 4) { folga = 0; subidas++; escala = Math.min(1, escala * 1.15); muda(); } if (m > 11.8 && escala > .55) { escala = Math.max(.55, escala * Math.max(.8, Math.sqrt(10 / m))); muda(); } }
-function laco(agora: number) { if (!captura) requestAnimationFrame(laco); const dt = ultimo ? Math.min(.1, (agora - ultimo) / 1000) : 0; if (ultimo) { quadros.push(agora - ultimo); if (!captura) ajustaNitidez(agora - ultimo); if (quadros.length > 900) quadros.shift(); } ultimo = agora; mundo.tempo(agora / 1000); if (estado === 'corrida') { corrida(dt); som.atualizar(bike.vel, bike.frente.contato || bike.tras.contato, bike.derrapa); $('crono').textContent = fmt(crono); $('vel').textContent = String(Math.round(bike.vel * 3.6)); } camera(dt); imagem.render(mundo.cena, cam, estado === 'corrida' ? dt : 0, mundo.exposicao(cam.position.x, cam.position.z)); }
+function laco(agora: number) { if (!captura) requestAnimationFrame(laco); const real = ultimo ? Math.max(0, agora - ultimo) / 1000 : 0, dt = Math.min(.1, real); if (ultimo) { quadros.push(agora - ultimo); if (!captura) ajustaNitidez(agora - ultimo); if (quadros.length > 900) quadros.shift(); } ultimo = agora; mundo.tempo(agora / 1000); /* sem quadro por mais de 2 s (computador dormiu, janela congelada) é interrupção, igual a perder o foco */ if (real > 2 && estado === 'corrida') mudar('pausa'); if (estado === 'corrida') { corrida(real); som.atualizar(bike.vel, bike.frente.contato || bike.tras.contato, bike.derrapa); $('crono').textContent = fmt(crono); $('vel').textContent = String(Math.round(bike.vel * 3.6)); } camera(dt); imagem.render(mundo.cena, cam, estado === 'corrida' ? dt : 0, mundo.exposicao(cam.position.x, cam.position.z)); }
 /** Interface usada pelos testes e pela comparação com os quadros da run. */
 const api = {
-  bike, terreno, mundo, rend, cam, imagem, modelo, quadros, montagem, largar, sDeT, tDeS, ponto, projetar, estado: () => estado, nitidez: () => escala, crono: () => crono, quedas: () => quedas, inspecionar,
+  bike, terreno, mundo, rend, cam, imagem, modelo, quadros, montagem, largar, quadro: laco, sDeT, tDeS, ponto, projetar, estado: () => estado, nitidez: () => escala, crono: () => crono, quedas: () => quedas, inspecionar,
   /** Mesma posição do vídeo: tempo, desvio lateral, giro extra e arfagem da câmera em graus. */
   vista(t: number, l = 0, giro = 0, arf = arfagemCamera(t), rol = 0, alt = alturaCamera, fov = 112) { const p = ponto(sDeT(t) - .45, l), y = terreno.chao(p.x, p.z, projetar(p.x, p.z)); modelo.raiz.visible = false; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(p.x, y + alt, p.z); cam.rotation.set(arf * Math.PI / 180 - declividade(sDeT(t)), -p.h - (desvioCamera(t) + giro) * Math.PI / 180, -rol * Math.PI / 180); mundo.seguirSol(p.x, p.y, p.z, p.h); imagem.render(mundo.cena, cam, 0, mundo.exposicao(p.x, p.z)); },
 };
