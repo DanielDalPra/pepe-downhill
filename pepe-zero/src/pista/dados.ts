@@ -9,7 +9,7 @@
 export const ajusteT = .2;
 export type Curva = [number, number][];
 
-export const largura: Curva = [[9.4,3],[11,3],[13,2.2],[18,2.3],[20,2.8],[24,2.7],[26.3,2.4],[26.8,1.9],[27.4,2.2],[29,2.3],[30.5,1.7],[32,1.8],[34,2.3],[35.2,2.8],[36.5,1.5],[38.5,2.4],[39.5,1.9],[40.3,2.2],[42,2.6],[43.2,1.8],[44.2,1.9],[45,1.7],[46,1.9],[47.5,2.3],[49,2.3],[51.5,2.2],[53,1.7],[56,2.2],[59,1.8],[62,2.2],[65,1.9],[67.5,2.4],[69.5,2.1],[73,2.3],[74.6,1.8],[76.8,1.5],[79,1.5],[81,2],[83,2.5],[86,2.4],[89,2.3],[91,2.2],[93,2.1],[96,2.2],[98.5,2.4],[101,2.2],[103,2.5],[105.5,2.2],[108.7,2.9],[111,2.6],[113,2.8],[116,2.3],[119.5,1.8],[120.6,2.6],[122,4.5]];
+export const largura: Curva = [[9.4,3],[11,3],[13,2.2],[18,2.3],[20,2.8],[24,2.7],[26.3,2.4],[26.8,1.58],[27.4,2.2],[29,2.3],[30.5,1.7],[32,1.8],[34,2.3],[35.2,2.8],[36.5,1.5],[38.5,2.4],[39.5,1.9],[40.3,2.2],[42,2.6],[43.2,1.8],[44.2,1.9],[45,1.7],[46,1.9],[47.5,2.3],[49,2.3],[51.5,2.2],[53,1.7],[56,2.2],[59,1.8],[62,2.2],[65,1.9],[67.5,2.4],[69.5,2.1],[73,2.3],[74.6,1.8],[76.8,1.5],[79,1.5],[81,2],[83,2.5],[86,2.4],[89,2.3],[91,2.2],[93,2.1],[96,2.2],[98.5,2.4],[101,2.2],[103,2.5],[105.5,2.2],[108.7,2.9],[111,2.6],[113,2.8],[116,2.3],[119.5,1.55],[120.25,1.32],[120.6,1.72],[122,4.5]];
 
 /** Declive longitudinal (0,10 = desce 10%). Hipótese: o vídeo não dá a gravidade absoluta. */
 export const declive: Curva = [[9.4,.06],[25,.06],[27,.07],[34,.08],[38,.10],[42,.08],[47,.08],[51,.12],[66,.13],[70,.10],[74,.12],[80,.14],[86,.12],[92,.14],[98,.12],[104,.12],[110,.13],[118,.13],[119.8,.12],[120.2,.32],[120.9,.30],[121.3,.03],[122,.02]];
@@ -32,12 +32,12 @@ export type Obstaculo =
 export function obstaculos(): Obstaculo[] {
   return [
     { tipo:'rolo', nome:'Lombada de terra depois do gate', t:11.2, h:.6, comp:5.5, larg:3.4 },
-    { tipo:'mesa', nome:'Mesa 1', t:12.35, h:1.15, subida:3.4, topo:1.8, descida:4.2, larg:1.35, tapete:'bege' },
-    { tipo:'mesa', nome:'Mesa 2', t:14.15, h:1.05, subida:3.1, topo:2, descida:4.2, larg:1.65, tapete:'bege' },
-    { tipo:'mesa', nome:'Mesa 3', t:16.05, h:1.1, subida:3.1, topo:2, descida:4.4, larg:1.65, tapete:'bege' },
+    { tipo:'mesa', nome:'Mesa 1', t:12.35, h:1.21, subida:3.55, topo:1.85, descida:4.2, larg:1.65, tapete:'bege' },
+    { tipo:'mesa', nome:'Mesa 2', t:14.15, h:1.12, subida:3.25, topo:2, descida:4.2, larg:1.78, tapete:'bege' },
+    { tipo:'mesa', nome:'Mesa 3', t:16.05, h:1.18, subida:3.3, topo:2, descida:4.4, larg:1.84, tapete:'bege' },
     { tipo:'rolo', nome:'Bump baixo', t:17.95, h:.45, comp:7, larg:1.9, tapete:'bege' },
     { tipo:'rolo', nome:'Ondulação na sombra', t:19.45, h:.35, comp:7, larg:2.8 },
-    { tipo:'rolo', nome:'Morro de terra sem tapete', t:22.9, h:.8, comp:6.4, larg:2.4 },
+    { tipo:'rolo', nome:'Morro de terra sem tapete', t:22.9, h:.92, comp:6.75, larg:2.18 },
     { tipo:'rolo', nome:'Última ondulação do campo', t:24.7, h:.35, comp:6, larg:2.8 },
     { tipo:'apoio', nome:'Curva 1', t0:26.9, t1:28.1, lado:-1, h:1.2, larg:2 },
     { tipo:'duplo', nome:'Duplo 1', t:29.2, h:.75, subida:3.2, vao:4.4, fundo:.55, descida:4, hRec:.5, larg:1.7 },
@@ -81,7 +81,7 @@ export interface Marco { k:'tronco'|'touceira'|'pedra'|'laje'|'raiz'|'placa'|'po
 /** Marcos reconhecíveis, posicionados um a um a partir dos quadros. */
 export const marcos: Marco[] = [
   // portal da mata: tronco com placa à esquerda, touceira à direita
-  {k:'tronco',t:26.75,l:-1.55,r:.2,cor:'claro',incl:-.08},{k:'placa',t:26.75,l:-1.55},{k:'touceira',t:26.8,l:1.95,r:.17,cor:'claro',n:5},{k:'tronco',t:26.95,l:1.45,r:.19,cor:'claro',incl:-.12},{k:'tronco',t:26.65,l:-2.3,r:.08,incl:-.45,cor:'claro'},
+  {k:'tronco',t:26.75,l:-1.55,r:.27,cor:'claro',incl:.105},{k:'placa',t:26.75,l:-1.55},{k:'touceira',t:26.8,l:1.69,r:.17,cor:'claro',n:6},{k:'tronco',t:26.95,l:1.45,r:.19,cor:'claro',incl:-.12},{k:'tronco',t:26.65,l:-2.3,r:.08,incl:-.45,cor:'claro'},
   {k:'tronco',t:30.6,l:-5,r:.2,incl:-.2,cor:'escuro'},{k:'arbusto',t:30.4,l:-4.4,r:1.1},{k:'tronco',t:31.6,l:9,r:.3,cor:'claro'},
   {k:'tronco',t:33.75,l:3.3,r:.24,cor:'claro',incl:.05},{k:'tronco',t:33.95,l:2.2,r:.1,cor:'escuro',incl:.1},{k:'tronco',t:34.3,l:3.7,r:.14,cor:'escuro'},
   {k:'touceira',t:38.7,l:2.9,r:.16,cor:'escuro',n:4},{k:'tronco',t:38.1,l:4.6,r:.38,cor:'claro'},
@@ -101,7 +101,7 @@ export const marcos: Marco[] = [
   // curva 4 até o corredor
   {k:'tronco',t:70.05,l:-1.8,r:.13,cor:'escuro'},{k:'tronco',t:70.85,l:-1.75,r:.11,cor:'escuro',incl:-.06},{k:'tronco',t:71.4,l:-1.9,r:.13,cor:'escuro'},{k:'tronco',t:71.45,l:-2.3,r:.11,cor:'escuro'},{k:'tronco',t:71.7,l:1.75,r:.2,cor:'escuro'},{k:'tronco',t:72.5,l:3.9,r:.1,cor:'escuro'},
   {k:'pedra',t:72.4,l:-.75,r:.48,h:.2,musgo:1},
-  {k:'pedra',t:74.5,l:1.05,r:.26,h:.24},{k:'pedra',t:74.55,l:.98,r:.24,h:.26},{k:'pedra',t:74.62,l:1.05,r:.26,h:.27},{k:'pedra',t:74.68,l:1.25,r:.22,h:.25},{k:'pedra',t:74.75,l:1.05,r:.24,h:.22},{k:'pedra',t:74.78,l:1.35,r:.3,h:.25},
+  {k:'pedra',t:74.48,l:.83,r:.34,h:.29},{k:'pedra',t:74.56,l:.74,r:.34,h:.34},{k:'pedra',t:74.64,l:.77,r:.38,h:.36},{k:'pedra',t:74.72,l:.82,r:.35,h:.31},{k:'pedra',t:74.8,l:.76,r:.32,h:.28},{k:'pedra',t:74.88,l:.88,r:.4,h:.32},
   {k:'tronco',t:75.3,l:-1.55,r:.15,cor:'escuro',incl:-.12},{k:'tronco',t:75.5,l:-1.6,r:.14,cor:'escuro',incl:-.05},{k:'tronco',t:75.55,l:-1.95,r:.12,cor:'escuro'},{k:'tronco',t:75.55,l:1.65,r:.1,cor:'escuro'},{k:'pedra',t:75.6,l:1.25,r:.33,h:.36},{k:'pedra',t:75.5,l:1.35,r:.25,h:.28},
   {k:'tronco',t:76.5,l:-1.45,r:.2,cor:'escuro'},{k:'toco',t:76.45,l:-1.6,r:.4,h:.7},{k:'tronco',t:76.6,l:2.1,r:.06,cor:'escuro'},{k:'tronco',t:77.0,l:1.35,r:.27,cor:'vermelho'},{k:'tronco',t:77.35,l:-1.7,r:.12,cor:'escuro',incl:-.1},{k:'tronco',t:77.6,l:-1.7,r:.05,cor:'escuro'},
   // rock garden 2
@@ -113,6 +113,7 @@ export const marcos: Marco[] = [
   {k:'pedra',t:91.05,l:1.6,r:.55,h:.35},{k:'pedra',t:91.15,l:-.55,r:.27,h:.16},{k:'pedra',t:91.1,l:-1.25,r:.33,h:.26},{k:'pedra',t:91.35,l:-1.3,r:.36,h:.3},{k:'laje',t:91.3,l:.2,r:.4,h:.09},{k:'pedra',t:91.95,l:1.7,r:.34,h:.26},{k:'arbusto',t:93.0,l:2.3,r:.9},
   {k:'pedra',t:95.2,l:-1.9,r:.42,h:.45},{k:'pedra',t:99.35,l:2.3,r:.3,h:.28},{k:'pedra',t:98.8,l:-2.3,r:.32,h:.25},{k:'tronco',t:104.2,l:-6.5,r:.24,cor:'escuro'},{k:'pedra',t:105.4,l:-1.7,r:.3,h:.3},
   {k:'toco',t:105.9,l:-1.55,r:.16,h:.35},{k:'toco',t:106.15,l:-1.5,r:.15,h:.35},{k:'toco',t:106.0,l:1.5,r:.15,h:.35},{k:'toco',t:106.25,l:1.45,r:.15,h:.35},
+  {k:'tronco',t:45.04,l:1.67,r:.21,cor:'claro',incl:-.105},{k:'tronco',t:45.06,l:1.78,r:.19,cor:'claro',incl:.23},
   {k:'poste',t:120.05,l:-1.9},{k:'poste',t:120.25,l:2},{k:'poste',t:119.7,l:4.5},{k:'poste',t:119.8,l:-4.6},
 ];
 
@@ -142,7 +143,7 @@ export const arvoresGrandes: {t:number;l:number;e:number}[] = [
   {t:18.2,l:-10,e:1.3},{t:19.4,l:-9,e:1.2},{t:17.0,l:-17,e:1.4},{t:23.2,l:-10.5,e:1.15},{t:24.0,l:-13,e:1.2},{t:25.7,l:8.5,e:1.2},{t:26,l:13,e:1.3},{t:25.9,l:19,e:1.3},{t:26.1,l:26,e:1.2},{t:26.1,l:34,e:1.3},{t:26,l:-12,e:1.1},
   {t:36,l:14,e:1.2},{t:32,l:19,e:1.1},{t:83.8,l:7,e:1},{t:84.6,l:11,e:1.1},{t:85.4,l:-9,e:.8},{t:100.5,l:15,e:1.1},{t:101.5,l:12,e:1.2},{t:103,l:-10,e:1.1},{t:109,l:9,e:1.2},{t:110,l:13,e:1.2},{t:113,l:-13,e:1.2},
 ];
-export const cercas: {t0:number;t1:number;l0:number;l1:number}[] = [{t0:20.5,t1:26.6,l0:-14,l1:-4.5},{t0:116.5,t1:119.8,l0:16,l1:4.5}];
+export const cercas: {t0:number;t1:number;l0:number;l1:number}[] = [{t0:20.5,t1:26.62,l0:-14,l1:-2.7},{t0:116.5,t1:119.8,l0:16,l1:4.5}];
 
 /** Dezoito setores de Daniel, como índice. */
 export const setores: {n:number;nome:string;t:number}[] = [

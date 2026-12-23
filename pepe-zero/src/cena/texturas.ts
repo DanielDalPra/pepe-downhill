@@ -57,6 +57,18 @@ export function tecido(cor: string) {
   const c = tela(256), g = c.getContext('2d')!, R = sorteio(6); g.fillStyle = cor; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 9000; i++) { const v = R() > .5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},.07)`; g.fillRect(R() * 256, R() * 256, 3, 1); }
   for (let i = 0; i < 14; i++) { g.strokeStyle = 'rgba(70,45,25,.035)'; g.lineWidth = 2 + R() * 6; g.beginPath(); g.moveTo(R() * 256, R() * 256); g.lineTo(R() * 256, R() * 256); g.stroke(); }
+  // Barro levado pelos pneus para a trama, com manchas de tamanhos variados.
+  for (let i = 0; i < 180; i++) {
+    const r = .5 + 11 * R() ** 4;
+    lad(c, R()*256, R()*256, r, brush => {
+      brush.rotate((R() - .5) * .55); brush.scale(.14 + R() * .53, 1);
+      const mancha = brush.createRadialGradient(0, 0, 0, 0, 0, r);
+      mancha.addColorStop(0, 'rgba(77,35,20,.19)');
+      mancha.addColorStop(1, 'rgba(77,35,20,0)');
+      brush.fillStyle = mancha;
+      brush.fillRect(-r,-r,2*r,2*r);
+    });
+  }
   return final(c);
 }
 /** Relevo da trama grossa dos panos, com vincos. */

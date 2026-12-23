@@ -5,6 +5,29 @@ import { em, N, PASSO, ponto, projetar, RUMO, S0, S1, sDeT as sDoVideo, TT, X, Y
 export const sDaPeca = (t: number) => sDoVideo(t + ajusteT);
 export const suave = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+// Cortes vistos no trackwalk do Vini. Tempos convertidos para a run por marcos.
+// Início, fim, lado (+ direita), altura estimada, distância do centro e largura da face.
+const cortes = [
+  [26.35, 27.85, 1, .55, .83, .82],
+  [33.15, 34.6, 1, .39, .9, .84],
+  [36.3, 37.8, 1, .44, .88, .83],
+  [38.75, 41.45, 1, .92, 1.08, .87],
+  [43.2, 46.5, -1, .66, .96, 1.22],
+  [52.5, 55.25, -1, .82, .84, 1.18],
+  [60.5, 63.3, -1, .55, .92, .98],
+  [74.95, 77.3, -1, .75, .69, .96],
+  [79.65, 82.2, -1, .78, .81, 1.32],
+  [87.35, 91.35, -1, .61, 1.02, 1.42],
+].map(([a,b,l,h,d,w]) => ({a:sDoVideo(a), b:sDoVideo(b), l,h,d,w}));
+function corte(s:number, l:number) {
+  for (const c of cortes) {
+    if (s <= c.a || s >= c.b || l*c.l < .55 || l*c.l > 5) continue;
+    const u = l*c.l - c.d + .17*ruido(s*.52, 4) + .07*ruido(s*2, l);
+    const f = suave(c.a,c.a+3,s) * (1-suave(c.b-3,c.b,s));
+    return c.h*f*suave(0,c.w,u)*(1-suave(c.w+.2,3.7,u))*(1+.18*ruido(s*.37,l));
+  }
+  return 0;
+}
 export function sorteio(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const hash = (x: number, y: number) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export function ruido(x: number, y: number) { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return mix(mix(hash(a, b), hash(a + 1, b), s), mix(hash(a, b + 1), hash(a + 1, b + 1), s), t) * 2 - 1; }
@@ -66,13 +89,26 @@ export class Terreno {
     return r;
   }
   relevo(s: number, l: number): number {
-    let y = 0; const al = Math.abs(l);
+    let y = corte(s,l);
+    if (s > sDoVideo(19.4) && s < sDoVideo(21.65)) {
+      const f = suave(sDoVideo(19.4), sDoVideo(19.9), s) * (1 - suave(sDoVideo(21.15), sDoVideo(21.65), s));
+      const r = Math.abs(Math.abs(l) - 1.32 - .1 * ruido(s, l));
+      y -= f * (l > 0 ? .19 : .105) * (1 - suave(.04,.43,r));
+    } const al = Math.abs(l);
+    // Canaleta antes da estrada. O centro continua livre entre os barrancos.
+    if (s > sDoVideo(119) && s < sDoVideo(121.2)) {
+      const f = suave(sDoVideo(119), sDoVideo(120), s) * (1 - suave(sDoVideo(120.55), sDoVideo(121.2), s));
+      y += f * (l < 0 ? .9 : .48) * suave(.56, l < 0 ? 1.09 : 1.55, al + .13 * ruido(s, 3)) * (1 - suave(2, 4, al));
+    }
     for (const p of this.pecas) {
       if (s < p.a - .01 || s > p.b + .01) continue; const o = p.o, d = s - p.s;
       switch (o.tipo) {
         case 'mesa': {
           const f = d < 0 ? Math.pow(Math.max(0, d + o.subida) / o.subida, 1.5) : d < o.topo ? 1 : 1 - suave(0, 1, (d - o.topo) / o.descida);
-          const base = o.larg / 2, h = o.h * f; y += Math.max(0, h - Math.max(0, al - base) * .8) * 1; break; }
+          // Ombros de terra arredondados e assimétricos. Preserva a linha de impulsão.
+          const base = o.larg / 2, h = o.h * f;
+          const lado = Math.max(0, al - base + .08 + .095 * ruido(s * 1.3, Math.sign(l)));
+          y += Math.max(0, h - lado * suave(0, .27, lado) * (.93 + .16 * ruido(s * .62, l))); break; }
         case 'rolo': { const f = .5 + .5 * Math.cos(Math.PI * 2 * d / o.comp); y += o.h * f * (1 - suave(o.larg / 2, o.larg / 2 + 1.2, al)); break; }
         case 'duplo': {
           const ll = Math.abs(l - (o.l ?? 0)); let f: number;
@@ -136,6 +172,20 @@ export class Terreno {
     for (const w of muros) { const a = sDaPeca(w.t0), b = sDaPeca(w.t1); for (let c = 0; c < w.camadas; c++) for (let s = a + c * .12; s < b; s += w.r * (1.55 + R() * .35)) this.pedra(s, w.l + (R() - .5) * .16 + Math.sign(w.l) * c * .13, w.r * (.85 + R() * .4), w.r * (1 + R() * .5), false, w.musgo * (.5 + R() * .7), R() * 6.3, .75 + R() * .3, c * w.r * .75); }
     // pedras miúdas que enchem os rock gardens; o vídeo mostra a densidade, não a posição de cada uma
     for (const [t0, t1, n] of [[55.6, 57.9, 60], [58.2, 59.4, 26], [61.4, 62.4, 14], [64.9, 65.9, 14], [76.9, 79.4, 64]]) for (let i = 0; i < n; i++) { const s = mix(sDaPeca(t0), sDaPeca(t1), R()), w = this.larg(s) / 2, u = R() + R() - 1, l = u * (w + .5), r = .07 + R() * .1 + Math.abs(u) * .06; this.pedra(s, l, r, r * (.45 + R() * .3), false, Math.abs(u) * R(), R() * 6.3, .7 + R() * .3); }
+    // Lajes encaixadas na mata. Alturas estimadas, com passagem baixa pelo meio.
+    for (const [t, filas] of [[56.25, 10], [58.35, 4], [77.04, 6]]) {
+      for (let i = 0; i < filas; i++) {
+        const s = sDaPeca(t) + i * .48;
+        for (let j = -1; j <= 1; j++) {
+          const l = j * .59 + .19 * Math.sin(i * 2) + .11 * (R() - .5);
+          this.pedra(s + .14 * R(), l, .32 + R() * .12, .105 + .055 * Math.abs(j) + R() * .045, true, R() * .45, R() * 3, .74 + R() * .3);
+        }
+      }
+    }
+    for (const [t, l, r] of [[26.72, 1.02, .38], [26.8, 1.16, .37], [90.95, -1.02, .45], [91.04, -.88, .4], [91.12, -1.1, .53]])
+      this.pedra(sDaPeca(t), l, r, r * .54, false, .27, R() * 3, .86);
+    // Pedregulho com musgo ao lado do tronco grosso. Fica depois das outras: na lista de marcos ele mudava o sorteio e tirava as pedras antigas do lugar.
+    this.pedra(sDaPeca(76.38), -1.35, .59, .76, false, 1, 1.1, .9);
     // tabuados: plataforma e rampa do gate. Superfícies de colisão = tábuas desenhadas.
     const g = gate, y0 = ponto(0).y + g.altura;
     this.tabuados.push({ s0: -g.plataforma, s1: 0, l0: -1.35, l1: -1.35 + g.largura, y0, y1: y0 });
@@ -165,6 +215,13 @@ export class Terreno {
     const p = projetar(x, z); if (!p || p.d > 9) return [0, 0]; const w = this.larg(p.s) / 2, n = ruido(x * 1.1, z * 1.1) * .28 + ruido(x * 3.1, z * 3.1) * .12;
     let t = 1 - suave(w - .1, w + .32, Math.max(Math.abs(p.l), p.d) + n);
     for (const q of this.pecas) { if (p.s < q.a - .3 || p.s > q.b + .3) continue; const o = q.o; if (o.tipo === 'apoio' && p.l * o.lado > 0) t = Math.max(t, (1 - suave(w + o.larg - .5, w + o.larg + .6, p.l * o.lado + n)) * suave(q.a, q.a + 2, p.s) * (1 - suave(q.b - 2, q.b, p.s))); if (o.tipo === 'mesa' || (o.tipo === 'rolo' && o.h > .5)) t = Math.max(t, 1 - suave(o.larg / 2 + o.h * .9, o.larg / 2 + o.h * 1.25 + .2, Math.abs(p.l) + n)); if (o.tipo === 'monte') t = Math.max(t, 1 - suave(o.r * .8, o.r, Math.hypot(p.s - q.s, p.l - o.l) + n)); if (o.tipo === 'duplo') t = Math.max(t, 1 - suave(o.larg / 2 + .3, o.larg / 2 + .9, Math.abs(p.l - (o.l ?? 0)) + n)); }
+    // Só a face do corte expõe a terra. A parte alta continua coberta de capim.
+    const altura = corte(p.s,p.l);
+    if (altura > 0) t = Math.max(t, suave(.001,.062,altura) * (1-suave(1.39,1.98,Math.abs(p.l)+n*.52)));
+    if (p.l<0 && p.s>sDoVideo(119) && p.s<sDoVideo(121.2)) {
+      const f = suave(sDoVideo(119),sDoVideo(120),p.s)*(1-suave(sDoVideo(120.55),sDoVideo(121.2),p.s));
+      t=Math.max(t,f*(1-suave(1.15,1.65,-p.l+n*.55)));
+    }
     // nas curvas do descampado a grama entra pelo lado de dentro, como na filmagem
     for (const q of this.pecas) if (q.o.tipo === 'apoio' && q.a > ABERTO && p.s > q.a - 1 && p.s < q.b + 1 && p.l * q.o.lado < 0) { const k = suave(q.a - 1, q.a + 2, p.s) * (1 - suave(q.b - 2, q.b + 1, p.s)); t *= 1 - k * suave(w - .75, w - .35, -p.l * q.o.lado + n); }
     return [t * suave(-1.5, 2, p.s) * (1 - suave(FIM, FIM + 3, p.s)), em(mata, TT[p.i])];
