@@ -34,7 +34,7 @@ function suaviza(f: number) { for (const k of MEXE) vis[k] = de.b[k] + (bike[k] 
 guarda();
 const teclas = new Set<string>();
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0').replace('.', ',')}`;
-const chaveRec = () => `pepe-zero.recorde.${op.assistido ? 'assistido' : 'livre'}.v4`;
+const chaveRec = () => `pepe-zero.recorde.${op.assistido ? 'assistido' : 'livre'}.v5`;
 const recorde = () => ler<Recorde | null>(chaveRec(), null);
 const mostraRec = () => { const r = recorde(); $('recorde').textContent = r ? `Recorde neste modo: ${fmt(r.total)}` : 'Sem recorde neste modo ainda.'; };
 const aviso = (s: string) => { $('aviso').textContent = s; };
@@ -66,7 +66,7 @@ addEventListener('mouseup', e => { if (e.button === 0) teclas.delete('mouse-fren
 const barras = [[$('pressao-frente'), 'frente'], [$('pressao-tras'), 'tras']] as const;
 /** Quanto cada manete está apertado; a barra muda de cor quando a roda trava. */
 const mostrarFreios = () => { for (const [b, k] of barras) { b.style.transform = `scaleX(${bike[k].pressao.toFixed(3)})`; b.classList.toggle('travada', bike[k].bloqueio > .6); } };
-function comando(dt: number): Comando { const alvo = (tem('d', 'arrowright') ? 1 : 0) - (tem('a', 'arrowleft') ? 1 : 0); /* o peso da bike já segura o movimento na física; aqui só tira o degrau da tecla */ direcao += (alvo - direcao) * Math.min(1, dt * 20); const f = tem('s', ' ', 'arrowdown') ? 1 : 0; return { pedal: tem('w', 'arrowup') ? 1 : 0, direcao, dianteiro: +tem('q', 'mouse-frente'), traseiro: +tem('e', 'mouse-tras'), freio: Math.max(f, op.assistido ? freioAssistido(bike) : 0) }; }
+function comando(dt: number): Comando { const alvo = (tem('d', 'arrowright') ? 1 : 0) - (tem('a', 'arrowleft') ? 1 : 0); /* o peso da bike já segura o movimento na física; aqui só tira o degrau da tecla */ direcao += (alvo - direcao) * Math.min(1, dt * 20); const f = tem('arrowdown') ? 1 : 0; return { pedal: tem('w', 'arrowup') ? 1 : 0, direcao, dianteiro: +tem('s', 'mouse-frente'), traseiro: +tem(' ', 'mouse-tras'), freio: Math.max(f, op.assistido ? freioAssistido(bike) : 0) }; }
 const NOMES: Record<string, string> = { tronco: 'Pegou a árvore', aterrissagem: 'Recepção forte demais', tombo: 'Capotou', frente: 'Perdeu a frente', fora: 'Saiu da pista' };
 /** real: tempo que passou de verdade desde o último quadro. A física simula no máximo 0,1 s por quadro; numa travada o resto entra só no relógio, para não dar vantagem. */
 function corrida(real: number) {
