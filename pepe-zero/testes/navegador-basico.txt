@@ -1,10 +1,10 @@
 ok    largada: parado até pedalar | v 0.00
-ok    W larga e o cronômetro começa | v 6.9 m/s, 1.17 s
+ok    W larga e o cronômetro começa | v 6.8 m/s, 1.17 s
 ok    Esc pausa e o tempo para
 ok    Esc continua
 ok    R recomeça do gate | metro -4.3
-ok    curva 1, tecla A | -12°
-ok    curva 1, tecla D | 14°
+ok    curva 1, tecla A | -13°
+ok    curva 1, tecla D | 13°
 ok    os dois freios param a bike | 7 → 0.0 m/s
 ok    T volta ao último ponto seguro | metro 246.6 → 245.9
 ok    inspeção por setor | Setor 11, Duplo 2. Vídeo da run em 45,6 s, metro 340. Esc volta.

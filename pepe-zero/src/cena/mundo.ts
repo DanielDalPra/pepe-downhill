@@ -278,7 +278,15 @@ cor.copy(z2.relva === 'campo' ? verdeC : z2.relva === 'encosta' ? verdeE : verde
         #endif`); };
     return m;
   }
+  /** Folhagem baixa por quadrado de meio metro: base e topo. Serve às câmeras do replay, que não podem ficar atrás dela. */
+  private mato = new Map<number, [number, number]>();
+  private anotaMato(itens: { x: number; z: number; m: THREE.Matrix4 }[], g: THREE.BufferGeometry) {
+    g.computeBoundingBox(); const B = g.boundingBox!, b = new THREE.Box3(); for (const i of itens) { b.copy(B).applyMatrix4(i.m); const alto = b.max.y - b.min.y, chao = this.t.malha(i.x, i.z); if (alto > 4.5 || b.max.y < chao + .22 || b.min.y > chao + 3) continue; const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, rx = (b.max.x - b.min.x) * .4, rz = (b.max.z - b.min.z) * .4, topo = b.max.y - alto * .1;
+      for (let x = Math.floor((cx - rx) * 2); x <= Math.floor((cx + rx) * 2); x++) for (let z = Math.floor((cz - rz) * 2); z <= Math.floor((cz + rz) * 2); z++) { const k = x * 65536 + z, o = this.mato.get(k); if (o) { o[0] = Math.min(o[0], b.min.y); o[1] = Math.max(o[1], topo); } else this.mato.set(k, [b.min.y, topo]); } }
+  }
+  tapado(x: number, y: number, z: number) { const o = this.mato.get(Math.floor(x * 2) * 65536 + Math.floor(z * 2)); return !!o && y > o[0] && y < o[1]; }
   private fatiar(itens: { x: number; z: number; m: THREE.Matrix4; c?: THREE.Color }[], g: THREE.BufferGeometry, mat: THREE.Material, sombra: boolean, tam = 40, dist = 0) {
+    this.anotaMato(itens, g);
     if (!mat.userData.capim) { if (!itens.length) return; const k = sombra && g.index && g.index.count > 480 && !mat.userData.pedra ? Math.round(g.index.count * .45 / 6) * 6 : 0, b = new Banco(itens, g, mat, sombra, Math.min(tam, 20), dist, k); this.bancos.push(b); this.add(b.malha); return; }
     const q = new Map<string, typeof itens>(); for (const i of itens) { const k = `${Math.floor(i.x / tam)},${Math.floor(i.z / tam)}`; (q.get(k) ?? q.set(k, []).get(k)!).push(i); } for (const [ch, L] of q) { const m = new THREE.InstancedMesh(g, mat, L.length); L.forEach((o, i) => { m.setMatrixAt(i, o.m); if (o.c) m.setColorAt(i, o.c); }); m.castShadow = sombra; m.receiveShadow = true; if (sombra && g.index && g.index.count > 480 && !mat.userData.pedra) { const t = g.index.count, k = Math.round(t * .45 / 6) * 6; m.onBeforeShadow = () => { g.setDrawRange(0, k); }; m.onAfterShadow = () => { g.setDrawRange(0, Infinity); }; } m.computeBoundingSphere(); this.add(m); if (dist) { /* centro do bloco, igual para tronco e copa: os dois trocam de versão juntos */ const [cx, cz] = ch.split(',').map(v => (+v + .5) * tam), c = { x: cx, z: cz }; if (mat.userData.capim) m.onBeforeRender = (_r, _s, cam) => { const f = Math.hypot(c.x - cam.position.x, c.z - cam.position.z); g.setDrawRange(0, 9 * (f < 16 ? 20 : f < 30 ? 11 : 6)); }; this.longe.push({ o: m, x: c.x, z: c.z, d: dist }); } } }
   private mata() {

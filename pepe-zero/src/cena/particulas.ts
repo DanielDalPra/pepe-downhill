@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Bike } from '../fisica/bike';
+import type { Quadro } from '../jogo/fita';
 import type { Terreno } from '../pista/terreno';
 import { projetar, tDeS } from '../pista/eixo';
 import { luzEm } from './luz';
@@ -39,7 +39,7 @@ export class Particulas {
     const i = this.i = (this.i + 1) % N, r = () => .8 + this.rnd() * .4, b = r(); this.a.position.setXYZ(i, x, y, z); this.a.vel.setXYZ(i, vx, vy, vz); this.a.vida.setXYZW(i, this.t - this.rnd() * .008, dur * r(), tam * r(), k); this.a.cor.setXYZ(i, cor[0] * b, cor[1] * b, cor[2] * b); this.novo = true;
   }
   /** dt em segundos de jogo; parado não nasce nada. */
-  atualizar(b: Bike, dt: number, altura: number) {
+  atualizar(b: Quadro, dt: number, altura: number) {
     this.m.uniforms.alt.value = altura; if (dt <= 0) return; this.t += dt; this.m.uniforms.t.value = this.t;
     const t = tDeS(b.proj.s), v = Math.hypot(b.vx, b.vz), q = this.leve ? .45 : 1, mata = t > 26 && t < 82, l = luzEm(t), claro = (mata ? .3 : .75) * (.45 + .55 * l.amb), terra = [.4 * claro * l.solo[0], .2 * claro * l.solo[1], .13 * claro * l.solo[2]], verde = [.19 * claro * l.verde[0], .27 * claro * l.verde[1], .05 * claro], seca = [.5 * claro, .3 * claro, .13 * claro];
     const sy = Math.sin(b.yaw), cy = Math.cos(b.yaw), pousou = this.ar > .15 && !b.noAr; this.ar = b.noAr;

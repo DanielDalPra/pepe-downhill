@@ -24,9 +24,19 @@ Abra http://127.0.0.1:5190. Depois da primeira vez, basta `npm run dev`.
 | Seta para baixo | os dois freios, dosados |
 | R | recomeçar do gate |
 | T | voltar ao último ponto seguro |
-| Esc | pausar |
+| Esc | pausar; no replay, voltar ao menu |
+| C | no replay, trocar a câmera |
+| Espaço, setas para os lados | no replay, pausar e pular 4 s |
 
 O menu tem freio assistido, câmera estabilizada, lente de GoPro e som. Os recordes ficam no navegador, separados por modo.
+
+**Placar:** as dez melhores descidas completas de cada modo ficam no navegador, com a gravação da run. Treino a partir de um setor não entra. Ninguém vê o placar de outro aparelho.
+
+**Replay:** começa sozinho na chegada e também abre pelo placar. Tem três câmeras: paparazzi, atrás e capacete.
+
+**Fantasma:** a sua melhor run desce junto, transparente, com a diferença de tempo na tela. Ele vem do nome escrito em Piloto.
+
+**Bikes:** Kona Stinky 2005, Trek Slash 9.9, Stumpjumper ST 2020, Stumpjumper 2011 ou uma com as suas cores. Só a aparência muda; a pilotagem é igual. Para acrescentar, veja `src/cena/pintura.ts` e `trilha()` em `src/cena/bike3d.ts`.
 
 **No celular:** aparecem botões na tela. A bike pedala sozinha enquanto nenhum freio está apertado, e o jogo abre com gráficos leves. Para ver os botões no computador, abra com `?toque`.
 
@@ -54,6 +64,7 @@ O jogo baixa a nitidez sozinho se a placa de vídeo não acompanhar. Para comput
 ## Testes
 
 - `npm run teste`: física, colisão, sentido das curvas e descida completa, sem navegador.
+- `npx tsx testes/replay.ts capturas`: gravação da run, placar, fantasma e câmeras do replay. Com `fita` no fim, roda só a parte sem navegador.
 - `npm run jogar -- capturas basico`: joga pelo teclado no Chrome. Partes: `estado`, `opcoes`, `relogio`, `basico`, `saltos`, `descida` e `quadros`. Sai com código 1 se algo falhar. Precisa do `npm run dev` ligado. Se o Chrome estiver em outro lugar, informe o caminho na variável `CHROME`.
 
 Os scripts Python em `ferramentas/` refazem a medição do vídeo e pedem `numpy`, `opencv-python-headless` e a run em MP4, que não está no repositório.
