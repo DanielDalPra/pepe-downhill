@@ -89,7 +89,9 @@ A cor da terra, da grama e do tapete foi ajustada medindo quadros da run entre 9
 
 `ferramentas/preparar.mjs` e `ferramentas/texturas.py` geram `public/arte/` (6,6 MB) a partir dos originais, que ficam fora do Git.
 
-Diferenças que ainda se veem: a mata ao fundo é menos fechada e mais clara que a real, a grama é mais uniforme e o tapete não tem as manchas e dobras. Carros e tendas do evento ficaram de fora.
+Da curva 1 até a estrada, a comparação com a run trouxe: arbustos na beira e folhagem entre os troncos, chão de folha seca, terra mais marrom na mata, brita e torrões no descampado, capim mais variado e morros com mata e pasto.
+
+Diferenças que ainda se veem: a sombra da mata é mais clara que a real, a trilha é mais lisa e com borda mais marcada, faltam as pedras soltas e a terra revirada das curvas do descampado, e o tapete não tem manchas nem dobras. Carros e tendas do evento ficaram de fora.
 
 ## O que foi testado
 
@@ -106,8 +108,9 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Corredor estreito | passou sem queda |
 | Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em 109 s, com 1 queda |
 | Descida completa na simulação de física | 103 s sem queda; a run leva cerca de 112 s |
-| Quadros por segundo, com o Minecraft aberto na mesma placa | jumpline 90, mata 96, corredor 118, descampado 109; 99% dos quadros em até 20,8, 14, 14 e 14 ms (meta: 16,8 ms); nitidez automática em 0,65, 0,65, 0,99 e 1 |
-| Quadros por segundo, gráficos leves | 114 a 144; 99% dos quadros em até 14 ms |
+| Quadros por segundo, com outros programas ocupando a placa | **Não passou na jumpline e na mata.** Jumpline 64, mata 71, corredor 113, descampado 137; 99% dos quadros em até 20,9, 27,8, 14 e 13,9 ms (meta: 16,8 ms); nitidez automática em 0,55, 0,55, 0,55 e 0,84 |
+| Custo do quadro contra a versão anterior, alternando as duas | 8 pontos da pista: de 2,6 ms mais leve a 0,5 ms mais pesada |
+| Quadros por segundo, gráficos leves, na mesma condição | jumpline 63, mata 81, corredor 106, descampado 126; 99% dos quadros em até 27.8 ms |
 
 As teclas foram apertadas por um roteiro, não por uma pessoa. Os quadros por segundo valem só para esta máquina, cuja tela limita em 144. O som não foi avaliado de ouvido. Os registros estão em `testes/`.
 
