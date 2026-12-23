@@ -122,7 +122,7 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Recepção dos saltos | a bike pousa na recepção e segue de pé em todos: mesas de 6 a 8 m/s, Duplo 1 de 10 a 11, Duplo 2 de 9 a 10, mesa isolada de 9 a 11, rampa cinza de 7 a 8 |
 | Freio nas curvas, giro a mais fora de apoio (90% dos pontos) | toque: 4° para dentro, 5° para fora (limite 10°); freada longa: 13° para dentro, 14° para fora (limite 25°) |
 | Descida completa na simulação de física | 103 s sem queda; a run leva cerca de 112 s |
-| Quadros por segundo, com outros programas ocupando a placa; entre parênteses, 99% dos quadros em até (meta: 16,8 ms) | jumpline 105 (14 ms); mata 91 (27,9 ms); corredor 131 (20,8 ms); descampado 113 (27,7 ms). **Não passou em: mata, corredor, descampado** |
+| Quadros por segundo, com outros programas ocupando a placa; entre parênteses, 99% dos quadros em até (meta: 16,8 ms) | jumpline 135 (14 ms); mata 94 (27,9 ms); corredor 127 (20,8 ms); descampado 137 (14 ms). **Não passou em: mata, corredor** |
 | Custo do quadro contra a versão anterior, alternando as duas em 8 pontos | normal: 0,5 a 3,3 ms mais leve; gráficos leves: 1,3 a 6,8 ms mais leve |
 | Quadros por segundo, gráficos leves, na mesma condição | jumpline 143 (7,1 ms); mata 128 (14 ms); corredor 140 (13,9 ms); descampado 144 (7,1 ms). Passou nos quatro |
 
