@@ -19,14 +19,14 @@ Abra http://127.0.0.1:5190. Depois da primeira vez, basta `npm run dev`.
 |---|---|
 | W | pedalar |
 | A, D | esterçar |
-| S ou botão esquerdo do mouse | freio dianteiro |
+| S ou botão esquerdo do mouse | freio dianteiro; segurando reto, RL |
 | Espaço ou botão direito do mouse | freio traseiro |
 | Seta para baixo | os dois freios, dosados |
 | R | recomeçar do gate |
 | T | voltar ao último ponto seguro |
 | Esc | pausar |
 
-O menu tem freio assistido, câmera estabilizada e som. Os recordes ficam no navegador, separados por modo.
+O menu tem freio assistido, câmera estabilizada, lente de GoPro e som. Os recordes ficam no navegador, separados por modo.
 
 **Inspeção por setor:** abra "Inspecionar setor por setor" no menu. Setas ou A/D andam pela pista, W/S mudam a altura, V vê de cima e B começa a descer dali. A legenda mostra o segundo correspondente na run.
 

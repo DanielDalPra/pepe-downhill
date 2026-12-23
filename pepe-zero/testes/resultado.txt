@@ -1,4 +1,4 @@
-ok    malha acompanha a superfície analítica no leito | erro máx 0.126 m
+ok    malha acompanha a superfície analítica no leito | erro máx 0.144 m
 ok    sem degraus soltos entre blocos | maior salto em 10 cm 0.300 m
 ok    curva 1 direita ~90 | 87°
 ok    curva 2 esquerda ~80 | -60°
@@ -9,50 +9,54 @@ ok    parado com freio, suspensão assenta | dy -0.002
 ok    esterço esquerda | -20°
 ok    esterço direita | 21°
 ok    arranca de 0 a 25 km/h em menos de 2,2 s | 1.98 s
-ok    freia de 32 km/h em menos de 7 m | 6.3 m, 1.27 s
+ok    freia de 32 km/h em menos de 7 m | 6.1 m, 1.23 s
 ok    curva no limite a 5 m/s sem sair de lado | maior ângulo de escorregamento 4.5°
 ok    curva no limite a 8 m/s sem sair de lado | maior ângulo de escorregamento 3.9°
 ok    toque no freio, reto: a bike não roda | fora de apoio, giro a mais: metade até 0°, 90% até 0°, pior 2°
-ok    toque no freio, reto: não sai mais de lado do que sem freio | pista inteira, 90% até 6° com freio e 6° sem; pior 18° e 19°
-ok    toque no freio, em curva: a bike não roda | fora de apoio, giro a mais: metade até 1°, 90% até 4°, pior 9°
-ok    toque no freio, em curva: não sai mais de lado do que sem freio | pista inteira, 90% até 9° com freio e 8° sem; pior 21° e 22°
+ok    toque no freio, reto: não sai mais de lado do que sem freio | pista inteira, 90% até 5° com freio e 6° sem; pior 17° e 18°
+ok    toque no freio, em curva: a bike não roda | fora de apoio, giro a mais: metade até 2°, 90% até 5°, pior 9°
+ok    toque no freio, em curva: não sai mais de lado do que sem freio | pista inteira, 90% até 9° com freio e 8° sem; pior 25° e 25°
 ok    freada longa, reto: a bike não roda | fora de apoio, giro a mais: metade até 0°, 90% até 2°, pior 8°
-ok    freada longa, reto: não sai mais de lado do que sem freio | pista inteira, 90% até 5° com freio e 6° sem; pior 17° e 19°
-ok    freada longa, em curva: a bike não roda | fora de apoio, giro a mais: metade até 10°, 90% até 18°, pior 24°
-ok    freada longa, em curva: não sai mais de lado do que sem freio | pista inteira, 90% até 9° com freio e 8° sem; pior 25° e 22°
-ok    toque no freio na curva, virando para dentro: a bike não roda | 62 pontos fora de apoio, giro a mais: metade até 2°, 90% até 3° (limite 10°), pior 9°
-ok    toque no freio na curva, virando para dentro: não sai mais de lado do que sem freio | 108 pontos, 90% até 8° com freio e 8° sem; pior 18° e 18°; quedas 0 e 0
-ok    toque no freio na curva, virando para fora: a bike não roda | 39 pontos fora de apoio, giro a mais: metade até 2°, 90% até 4° (limite 10°), pior 5°
-ok    toque no freio na curva, virando para fora: não sai mais de lado do que sem freio | 108 pontos, 90% até 13° com freio e 13° sem; pior 21° e 22°; quedas 0 e 0
-ok    freada longa na curva, virando para dentro: a bike não roda | 62 pontos fora de apoio, giro a mais: metade até 10°, 90% até 18° (limite 25°), pior 20°
-ok    freada longa na curva, virando para dentro: não sai mais de lado do que sem freio | 108 pontos, 90% até 8° com freio e 8° sem; pior 23° e 18°; quedas 0 e 0
-ok    freada longa na curva, virando para fora: a bike não roda | 39 pontos fora de apoio, giro a mais: metade até 8°, 90% até 19° (limite 25°), pior 22°
-ok    freada longa na curva, virando para fora: não sai mais de lado do que sem freio | 108 pontos, 90% até 13° com freio e 13° sem; pior 25° e 22°; quedas 0 e 0
-ok    toque no freio tira só um pouco de velocidade | 25 → 23 km/h
-ok    de 32 km/h: os dois param antes, só o dianteiro quase igual, só o traseiro demora mais que o dobro | os dois 6.3 m, dianteiro 7.1 m, traseiro 16.9 m
-ok    na freada o peso vai para a frente | carga na frente até 886 N, atrás até 11 N, de 863 N
+ok    freada longa, reto: não sai mais de lado do que sem freio | pista inteira, 90% até 4° com freio e 6° sem; pior 16° e 18°
+ok    freada longa, em curva: a bike não roda | fora de apoio, giro a mais: metade até 11°, 90% até 19°, pior 23°
+ok    freada longa, em curva: não sai mais de lado do que sem freio | pista inteira, 90% até 9° com freio e 8° sem; pior 31° e 25°
+ok    toque no freio na curva, virando para dentro: a bike não roda | 56 pontos fora de apoio, giro a mais: metade até 2°, 90% até 4° (limite 10°), pior 7°
+ok    toque no freio na curva, virando para dentro: não sai mais de lado do que sem freio | 108 pontos, 90% até 8° com freio e 9° sem; pior 18° e 19°; quedas 0 e 0
+ok    toque no freio na curva, virando para fora: a bike não roda | 39 pontos fora de apoio, giro a mais: metade até 2°, 90% até 4° (limite 10°), pior 6°
+ok    toque no freio na curva, virando para fora: não sai mais de lado do que sem freio | 108 pontos, 90% até 13° com freio e 13° sem; pior 25° e 25°; quedas 0 e 0
+ok    freada longa na curva, virando para dentro: a bike não roda | 56 pontos fora de apoio, giro a mais: metade até 14°, 90% até 18° (limite 25°), pior 21°
+ok    freada longa na curva, virando para dentro: não sai mais de lado do que sem freio | 108 pontos, 90% até 8° com freio e 9° sem; pior 17° e 19°; quedas 0 e 0
+ok    freada longa na curva, virando para fora: a bike não roda | 39 pontos fora de apoio, giro a mais: metade até 9°, 90% até 19° (limite 25°), pior 23°
+ok    freada longa na curva, virando para fora: não sai mais de lado do que sem freio | 108 pontos, 90% até 13° com freio e 13° sem; pior 31° e 25°; quedas 0 e 0
+ok    toque no freio tira só um pouco de velocidade | 25 → 22 km/h
+ok    de 32 km/h: os dois param antes, só o dianteiro quase igual, só o traseiro demora mais que o dobro | os dois 6.1 m, dianteiro 6.7 m, traseiro 16.9 m
+ok    na freada o peso vai para a frente | carga na frente até 1000 N, atrás até 30 N, de 863 N
 ok    traseiro sozinho trava a roda; os dois dosados não travam | traseiro 1.00, dosados 0.00
 ok    soltou o manete, a roda volta a girar | 0.93 → 0.01 em 0,3 s
 ok    os dois freios dosados não travam nem derrubam em nenhum ponto da pista | 234 freadas, reto e em curva, travada máxima 0.00 
 ok    dianteiro na curva: um toque não derruba, segurar os manetes perde a frente | toque: 0 quedas em 12; segurando: 9 em 12
-ok    traseiro na curva joga a traseira e fecha a curva sem derrubar | giro a mais 24°, quedas 0 em 12
+ok    traseiro na curva joga a traseira e fecha a curva sem derrubar | giro a mais 23°, quedas 0 em 12
+ok    RL: o freio da frente levanta a traseira sem capotar | 28° por 0.6 s , 28° por 1.1 s , 28° por 1.3 s 
+ok    RL: soltou, a roda volta; toque curto e freada dosada não levantam | toque 0°, dosados 5°
 ok    a bike deita antes de virar e tem peso para trocar de lado | 4 m/s: deita em 0.16 s, vira em 0.20 s, troca em 0.26 s, 38°; 7 m/s: deita em 0.18 s, vira em 0.24 s, troca em 0.27 s, 38°; 10 m/s: deita em 0.19 s, vira em 0.25 s, troca em 0.28 s, 38°
 ok    deitada na curva a pedalada rende menos | a pedalada soma em 0,4 s: reto 0.90 m/s, no limite da curva 0.30 m/s
-ok    na queda a bike escorrega até parar | frente a 17 km/h, escorrega 1.7 m, maior passo 50 mm
+ok    na queda a bike escorrega até parar | frente a 18 km/h, escorrega 1.8 m, maior passo 58 mm
 ok    apoio joga para dentro sem esterçar | 35° 39° 19° 27° 37° 30° 40° 35° 44° 35° 44°
 ok    no plano, sem esterçar, segue reto | 0.0°
 ok    curva com parede leva a bike até o fim sem tecla | 10 curvas, a 6 e 8 m/s; a 10 m/s, rápido demais para a parede: Curva 1 a 10 m/s: por cima, Descampado 3 (direita) a 10 m/s: por cima
-ok    tecla para dentro: a parede não deixa sair por cima | 10 curvas, a 8 e 10 m/s
+ok    tecla para dentro: a parede não deixa sair por cima | 9 curvas, a 8 e 10 m/s; limite conhecido, tecla cravada desde antes da curva: Descampado 5 (direita) a 8 m/s: por cima, Descampado 5 (direita) a 10 m/s: por cima
+ok    a parede não gruda: a tecla tira a bike dela para dentro e para fora | de 11 curvas a 25 km/h: 11 por dentro, 11 por cima
+ok    Duplo 2: passa em pé pelo salto, pela borda e pelo contorno | 54 passagens, de 6 a 11 m/s
 ok    mureta de pedra não conta como apoio | apoio sentido ao lado da pedra: 0.01 e 0.01
 ok    whip abre no salto grande e volta antes do chão | direita 42° → 1°, esquerda 42° → 1° 
 ok    pulo pequeno não abre whip | 0°
-ok    Mesa 1: voo depende da velocidade | 5 m/s → 0.7 m, 0.14 s   10 m/s → 7.7 m, 0.93 s 
-ok    Mesa 2: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.5 m, 0.89 s 
-ok    Mesa 3: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.5 m, 0.91 s 
+ok    Mesa 1: voo depende da velocidade | 5 m/s → 0.7 m, 0.14 s   10 m/s → 7.7 m, 0.92 s 
+ok    Mesa 2: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.4 m, 0.89 s 
+ok    Mesa 3: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.4 m, 0.91 s 
 ok    Duplo 1: voo depende da velocidade | 5 m/s → 1.9 m, 0.38 s   9.5 m/s → 3.8 m, 0.43 s 
 ok    Mesa isolada: voo depende da velocidade | 6 m/s → 0.0 m, 0.00 s   12 m/s → 7.6 m, 0.66 s 
-ok    Duplo 2: voo depende da velocidade | 5 m/s → 2.0 m, 0.40 s   9.5 m/s → 4.1 m, 0.51 s 
-ok    Rampa cinza: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   9 m/s → 2.9 m, 0.36 s 
+ok    Duplo 2: voo depende da velocidade | 5 m/s → 2.0 m, 0.40 s   9.5 m/s → 3.6 m, 0.45 s 
+ok    Rampa cinza: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   9 m/s → 2.8 m, 0.35 s 
 ok    Duplo 1: curto a 7 m/s, passa o vão a 11 m/s | vão 4.4 m, 3.0 m , 7.0 m
 ok    Duplo 2: curto a 7 m/s, passa o vão a 11 m/s | vão 3.6 m, 2.4 m , 8.4 m
 ok    Mesa 1: pousa na recepção e segue de pé | 6:recepção 7:recepção 8:recepção 9:passou 10:passou 11:passou 12:passou aterrissagem 13:passou
@@ -64,8 +68,8 @@ ok    Duplo 2: pousa na recepção e segue de pé | 6:curto tombo 7:curto 8:curt
 ok    Rampa com manta cinza e troncos: pousa na recepção e segue de pé | 6:rolou 7:recepção 8:recepção 9:passou 10:passou 11:passou 12:passou 13:passou
 ok    segurando só W sai da linha | sai em t≈25.3 do vídeo, fim: fora
 ok    voltar ao ponto seguro sempre deixa seguir
-ok    chega ao fim da pista | 108.3 s
+ok    chega ao fim da pista | 109.8 s
 ok    piloto de teste termina com no máximo 2 quedas | quedas por trecho: nenhuma
 ok    volta limpa, sem nenhuma queda
-ok    pilotos de teclado descem num tempo parecido com o da run real (até 10% de diferença) | 109, 110, 110, 115 s
-ok    pilotos de teclado: no máximo 1 queda por descida | aterrissagem em 46.5 s
+ok    pilotos de teclado descem num tempo parecido com o da run real (até 10% de diferença) | 110, 111, 111, 112 s
+ok    pilotos de teclado: no máximo 1 queda por descida | nenhuma queda

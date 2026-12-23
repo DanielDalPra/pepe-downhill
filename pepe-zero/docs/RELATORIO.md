@@ -56,6 +56,8 @@ Daniel confirmou em 22/12/2026 que a peça dos 17,9 s é o bump baixo. No mesmo 
 
 ## Bike
 
+O modelo atual é a Kona Stinky 2005 do Daniel, feita pelas fotos dele: alumínio cru, link preto, mola em pé, garfo de mesa dupla com canelas laranja e hastes douradas, roda 27,5 na frente e 26 atrás, sem logotipos. Substitui a bike da run descrita abaixo. A física continua com o raio médio das duas rodas. O piloto tem corpo inteiro, vestido como nas fotos do Daniel; em primeira pessoa o tronco e o capacete só fazem sombra.
+
 Daniel achou a primeira versão sem aderência e a segunda dura, com a bike rodando ao tocar no freio. O defeito foi reproduzido: numa freada longa em curva a 36 km/h, a segunda versão girava 94° a mais na metade dos pontos testados.
 
 A referência de pegada foi o No Flat Ground, de Split82. O jogo foi jogado por teclado e medido pelo velocímetro. Nenhum código ou arte dele entrou aqui. Lá o freio entra aos poucos, desacelera cerca de 6 m/s², não gira a bike, e o corpo do piloto se move separado dela.
@@ -97,13 +99,22 @@ Os valores buscam comportamento plausível e não foram medidos numa bike real.
 
 Daniel apontou que as curvas inclinadas pareciam enfeite. A medição confirmou: sem tecla, a 8 e 10 m/s, a bike saía por cima da maioria das curvas grandes, apesar da parede de 40° a 50°.
 
-- Agora a bike encaixa na parede e faz a curva junto. Rápido ela sobe, devagar ela desce, e a tecla escolhe a altura da linha.
-- A parede só decide o rumo. Quem vira a bike continua sendo a força do chão e do pneu, com o mesmo limite de aderência.
+- A primeira correção escorava demais: Daniel sentiu um ímã. Ela também puxava a bike para fora quando a tecla mandava sair da parede.
+- Agora a parede só empurra para dentro, com a força que a inclinação dela dá, mais no alto e quando a bike vem apontada contra ela. A tecla para dentro solta a bike; a tecla para fora sobe e pode passar por cima.
+- Quem vira a bike continua sendo a força do chão e do pneu, com o mesmo limite de aderência.
 - As 10 curvas com parede de 1 m ou mais e giro acima de 45° são feitas sem tecla a 6 e 8 m/s. A 10 m/s, a Curva 1 e o Descampado 3 ainda jogam para fora.
-- Com a tecla para dentro, nenhuma das 10 solta por cima a 8 e 10 m/s.
+- A 7 m/s a tecla tira a bike da parede para os dois lados nas 11 curvas com parede de 1 m ou mais.
+- Limite conhecido: no Descampado 5, com a tecla cravada para dentro desde antes da curva, a bike corta por dentro, chega atravessada na parede e sai por cima. Antes desta mudança ela não saía. O teste registra esse caso à parte.
 - As paredes baixas, como a do Descampado 2 (45 cm numa curva de uns 5 m de raio), seguram pouco: ali é preciso frear.
 
 O ajuste seguiu a física de uma curva inclinada e a descrição de Daniel. O No Flat Ground não foi medido nesse ponto.
+
+## RL, Duplo 2, lente e partículas
+
+- **RL.** Segurar só o freio da frente, reto, levanta a traseira até uns 28°. O piloto alivia o manete no ponto de equilíbrio, então a bike não capota sozinha. Toque curto e os dois freios dosados não levantam. Numa descida forte sobe bem menos.
+- **Duplo 2.** A linha da run passa 1 m ao lado do meio do salto. Quem seguia por ela decolava pela beirada e batia de frente no degrau da recepção. O vão agora fica só no miolo e as laterais têm um ombro de terra. São 54 passagens em pé, de 6 a 11 m/s e em nove linhas. O ombro é uma escolha nossa: na run só se vê o contorno.
+- **Lente de GoPro.** Opção no menu, ligada por padrão, só nos gráficos completos: grande angular, exposição que se adapta à luz, clarão, sujeira na lente, obturador que abre na mata, leitura linha a linha do sensor, nitidez de câmera, grão e tremor do capacete.
+- **Partículas.** Poeira e torrões na derrapagem, na freada, nas curvas e nos pousos; folhas na mata; grama ao sair da linha. Uma chamada de desenho, com o voo calculado na placa de vídeo.
 
 ## Largada, relógio e testes
 
