@@ -28,6 +28,8 @@ Abra http://127.0.0.1:5190. Depois da primeira vez, basta `npm run dev`.
 
 O menu tem freio assistido, câmera estabilizada, lente de GoPro e som. Os recordes ficam no navegador, separados por modo.
 
+**No celular:** aparecem botões na tela. A bike pedala sozinha enquanto nenhum freio está apertado, e o jogo abre com gráficos leves. Para ver os botões no computador, abra com `?toque`.
+
 **Inspeção por setor:** abra "Inspecionar setor por setor" no menu. Setas ou A/D andam pela pista, W/S mudam a altura, V vê de cima e B começa a descer dali. A legenda mostra o segundo correspondente na run.
 
 ## Mudar a pista
@@ -39,6 +41,15 @@ O menu tem freio assistido, câmera estabilizada, lente de GoPro e som. Os recor
 ## Gráficos
 
 O jogo baixa a nitidez sozinho se a placa de vídeo não acompanhar. Para computador fraco, marque **Gráficos leves** no menu. A arte já vem pronta em `public/arte/`; os originais são do Poly Haven (CC0) e estão listados no relatório.
+
+## Site
+
+- `npm run site` monta tudo em `dist-site/`: a página na raiz e o jogo em `jogar/`. O mapa e a lista de trechos saem dos dados da pista.
+- `npm run ver-site` abre o resultado em http://127.0.0.1:5193.
+- Fotos e vídeos ficam fora do repositório, em `../../site-midia` (ou na pasta indicada em `SITE_MIDIA`).
+- Para o link ter imagem no WhatsApp, monte com o endereço final: `SITE_URL=https://endereco npm run site`.
+- `node ferramentas/ver-site.mjs capturas pagina` confere a página em quatro larguras; `toque`, `trechos0`, `trechos1` e `trechos2` conferem o jogo no celular simulado.
+- `jogar/?setor=7` larga em treino, pouco antes do setor 7.
 
 ## Testes
 

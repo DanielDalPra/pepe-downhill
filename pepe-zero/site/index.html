@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pepe Zero, o jogo do Downhill do Pepe</title>
+<meta name="description" content="A pista do Downhill do Pepe, em Chapecó, virou jogo. Abre no navegador, no computador ou no celular.">
+<meta property="og:title" content="Pepe Zero">
+<meta property="og:description" content="A pista do Downhill do Pepe virou jogo. Abre no navegador.">
+<meta property="og:type" content="website">
+<!--COMPARTILHAR-->
+<meta name="theme-color" content="#17200f">
+<link rel="icon" href="icone.png">
+<link rel="preload" href="barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="capa">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="midia/capa-alta.webp" width="1080" height="1920"><img src="midia/capa-larga.webp" width="1920" height="1080" alt="Piloto dando um whip sobre uma mesa de terra vermelha, imagem do jogo" fetchpriority="high"></picture>
+  <div class="chamada">
+    <h1>Pepe Zero</h1>
+    <p>A pista do Downhill do Pepe, em Chapecó, virou jogo. Abre no navegador, sem instalar nada.</p>
+    <a class="descer" href="jogar/">Descer a pista</a>
+  </div>
+</header>
+<main>
+  <section class="videos">
+    <figure><video src="midia/teaser.mp4" poster="midia/teaser.webp" width="1080" height="1920" controls playsinline preload="none"></video><figcaption><h2>Teaser</h2><p>27 segundos de run, com som.</p></figcaption></figure>
+    <figure><video src="midia/comparacao.mp4" poster="midia/comparacao.webp" width="1080" height="1920" controls playsinline preload="none"></video><figcaption><h2>Pista real e jogo</h2><p>A entrada da mata: em cima, um POV gravado na pista. Embaixo, o jogo, com o ritmo ajustado ao do vídeo.</p></figcaption></figure>
+  </section>
+  <section class="pista" id="pista">
+    <div class="mapa"><!--TRACADO--></div>
+    <div class="trechos">
+      <h2>Do gate ao descampado</h2>
+      <p>O traçado foi montado a partir dos vídeos da pista. No jogo ela tem cerca de 1 km, e a escala ainda é aproximada.</p>
+      <p>Escolha um trecho para largar dali. Só a descida inteira vale recorde.</p>
+      <ol><!--TRECHOS--></ol>
+    </div>
+  </section>
+  <section class="controles">
+    <h2>Como pilotar</h2>
+    <div><h3>No computador</h3><dl><dt>W</dt><dd>pedalar</dd><dt>A e D</dt><dd>virar; no salto grande, whip</dd><dt>S</dt><dd>freio da frente</dd><dt>Espaço</dt><dd>freio de trás</dd><dt>T</dt><dd>voltar ao último ponto seguro</dd><dt>R</dt><dd>recomeçar</dd></dl></div>
+    <div><h3>No celular</h3><p>A bike pedala sozinha. O polegar esquerdo vira, o direito freia na frente e atrás. No salto grande, segure um lado para dar whip.</p><p>Deite o celular para ver mais pista. Os gráficos já abrem na versão leve.</p></div>
+  </section>
+</main>
+<footer>
+  <img src="logo.webp" width="560" height="527" alt="Downhill do Pepe, Chapecó. No dig, no ride" loading="lazy">
+  <div><a class="descer" href="jogar/">Descer a pista</a><p><a href="https://www.instagram.com/dhdopepe_cco/" rel="noopener">@dhdopepe_cco no Instagram</a></p><p class="credito">Texturas do Poly Haven (CC0). Feito com three.js. Letras Barlow.</p></div>
+</footer>
+<script>
+// o trecho apontado na lista acende no mapa, e o contrário
+const liga = (n, on) => document.querySelectorAll(`[data-n="${n}"]`).forEach(e => e.classList.toggle('aceso', on));
+document.querySelectorAll('[data-n]').forEach(e => { const n = e.dataset.n; for (const [a, b] of [['pointerenter', 'pointerleave'], ['focusin', 'focusout']]) { e.addEventListener(a, () => liga(n, true)); e.addEventListener(b, () => liga(n, false)); } });
+// um vídeo de cada vez
+const V = [...document.querySelectorAll('video')]; V.forEach(v => v.addEventListener('play', () => V.forEach(o => o !== v && o.pause())));
+</script>
+</body>
+</html>

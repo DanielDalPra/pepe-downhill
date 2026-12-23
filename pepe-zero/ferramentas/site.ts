@@ -1,0 +1,15 @@
+// Monta o site em dist-site/: a página na raiz e o jogo em jogar/. Uso: npm run site. Para o link ter imagem no WhatsApp: SITE_URL=https://endereco npm run site
+// Fotos e vídeos ficam fora do Git, em ../../site-midia (ou na pasta de SITE_MIDIA).
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { build } from 'vite';
+import { ponto, sDeT } from '../src/pista/eixo'; import { setores, tChegada } from '../src/pista/dados';
+const fora = 'dist-site', midia = process.env.SITE_MIDIA ?? '../../site-midia', fim = sDeT(tChegada), n = (v: number) => v.toFixed(1), endereco = process.env.SITE_URL?.replace(/\/?$/, '/');
+for (const f of ['capa-larga.webp', 'capa-alta.webp', 'compartilhar.jpg', 'teaser.mp4', 'teaser.webp', 'comparacao.mp4', 'comparacao.webp']) if (!existsSync(`${midia}/${f}`)) throw new Error(`Falta ${midia}/${f}`);
+rmSync(fora, { recursive: true, force: true }); await build({ build: { outDir: `${fora}/jogar`, emptyOutDir: true }, logLevel: 'warn' });
+// meia volta no desenho: a largada fica em cima e a pista desce, sem trocar esquerda por direita
+const xy = (s: number, l = 0) => { const p = ponto(s, l); return [-p.x, -p.z] as const; }; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let s = 0; s <= fim; s += 2) { const [x, y] = xy(s); a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }
+const nome = (s: string) => s.replace(' • ', ', '), ate = (i: number) => i + 1 < setores.length ? sDeT(setores[i + 1].t) : fim;
+const partes = setores.map((o, i) => { const s0 = Math.max(0, sDeT(o.t)), s1 = ate(i), k = Math.max(2, Math.round((s1 - s0) / 3)), P = Array.from({ length: k + 1 }, (_, j) => xy(s0 + (s1 - s0) * j / k).map(n).join(' ')), D = `M${P.join('L')}`, [x, y] = xy((s0 + Math.min(s1, s0 + 40)) / 2, o.n === 18 ? 20 : o.n === 13 ? 17 : i % 2 ? 17 : -17); return `<a href="jogar/?setor=${o.n}" data-n="${o.n}" tabindex="-1" aria-hidden="true"><path d="${D}"/><path class="toca" d="${D}"/><text x="${n(x)}" y="${n(y)}">${o.n}</text></a>`; });
+const svg = `<svg viewBox="${n(a - 28)} ${n(c - 16)} ${n(b - a + 56)} ${n(d - c + 32)}" role="img" aria-label="Traçado da pista visto de cima, com a largada no alto">${partes.join('')}</svg>`;
+let h = readFileSync('site/index.html', 'utf8').replace('<!--TRACADO-->', svg).replace('<!--TRECHOS-->', setores.map(o => `<li><a href="jogar/?setor=${o.n}" data-n="${o.n}"><span>${o.n}</span>${nome(o.nome)}</a></li>`).join(''));
+h = h.replace('<!--COMPARTILHAR-->', endereco ? `<meta property="og:url" content="${endereco}"><meta property="og:image" content="${endereco}midia/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : '');
+cpSync('site', fora, { recursive: true }); cpSync(midia, `${fora}/midia`, { recursive: true }); writeFileSync(`${fora}/index.html`, h); console.log(`site pronto em ${fora}/${endereco ? '' : ' (sem SITE_URL: o link sai sem imagem no WhatsApp)'}`);
