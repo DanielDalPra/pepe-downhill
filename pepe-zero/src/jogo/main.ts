@@ -5,6 +5,7 @@ import { arfagemCamera, declividade, desvioCamera, ponto, projetar, sDeT, tDeS }
 import { Bike, CURSO, DT, freioAssistido, type Comando } from '../fisica/bike';
 import { Mundo } from '../cena/mundo';
 import { Bike3D } from '../cena/bike3d';
+import { Acervo } from '../cena/acervo';
 import { carregarArte } from '../cena/arte';
 import { Imagem } from '../cena/imagem';
 import { Particulas } from '../cena/particulas';
@@ -29,8 +30,8 @@ const cam = new THREE.PerspectiveCamera(80, 1, .06, 900); cam.rotation.order = '
 const ajusta = () => { rend.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', ajusta); ajusta();
 const arte = await carregarArte(f => { $('estado').textContent = `Carregando a pista: ${Math.round(f * 100)}%`; }).catch(e => { $('estado').textContent = 'Não consegui carregar as imagens da pista. Recarregue a página.'; throw e; });
 $('estado').textContent = 'Montando a pista'; await new Promise(r => setTimeout(r, 30));
-const t0 = performance.now(), imagem = new Imagem(rend, leve), terreno = new Terreno(), mundo = new Mundo(terreno, arte, leve, rend), bike = new Bike(terreno), modelo = new Bike3D(), som = new Som();
-mundo.cena.add(cam); mundo.cena.add(modelo.raiz); const particulas = new Particulas(terreno, leve); mundo.cena.add(particulas.pontos); const vulto = new Bike3D(), placar = new Placar(), gravador = new Gravador(); vulto.fantasma(); mundo.cena.add(vulto.raiz); await placar.abrir(); const montagem = performance.now() - t0;
+const t0 = performance.now(), imagem = new Imagem(rend, leve), terreno = new Terreno(), acervo = new Acervo(`${import.meta.env.BASE_URL}arte/bikes/`), mundo = new Mundo(terreno, arte, leve, rend), bike = new Bike(terreno), som = new Som(); const pedidas = BIKES.find(b => b.id === op.bike)?.id ?? op.modelo; await acervo.abrir([pedidas]).catch(e => { $('estado').textContent = 'Não consegui carregar as bikes. Recarregue a página.'; throw e; }); const modelo = new Bike3D(acervo, leve);
+mundo.cena.add(cam); mundo.cena.add(modelo.raiz); const particulas = new Particulas(terreno, leve); mundo.cena.add(particulas.pontos); const vulto = new Bike3D(acervo, true), placar = new Placar(), gravador = new Gravador(); vulto.pintar(BIKES.find(b => b.id === pedidas)?.pintura ?? BIKES[0].pintura); vulto.fantasma(); mundo.cena.add(vulto.raiz); await placar.abrir(); const montagem = performance.now() - t0;
 
 let estado: Estado = 'menu', crono = 0, largou = false, prox = 0, minhas: number[] = [], quedas = 0, treino = false, acum = 0, ultimo = 0, camPitch = -.2, camLean = 0, camY = 0, quedaT = 0, inspS = 0, inspAlt = alturaCamera, cima = false, olhar = 0, corpoZ = 0, corpoV = 0, batida = 0, golpe = 0, preso = 0;
 let fase = 0, balanco = 0, treme = 0, compAntes = 0, direcao = 0;
