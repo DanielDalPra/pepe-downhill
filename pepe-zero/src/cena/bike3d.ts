@@ -116,13 +116,15 @@ export class Bike3D {
   }
   /** No menu a bike fica parada no cavalete, sem piloto. */
   vitrine(v: boolean) { this.piloto.visible = this.maos.visible = !v; this.cavalete.visible = v; }
+  /** Na queda o piloto larga a bike: braços, mãos e pernas saem de cena. */
+  soltar(v: boolean) { this.piloto.visible = this.maos.visible = !v; }
   private esticar(o: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) { const d = b.clone().sub(a), n = d.length(); o.position.copy(a); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.divideScalar(n)); o.scale.set(1, n, 1); }
   /** Junta do meio de dois segmentos de comprimento l1 e l2, dobrada para o lado indicado. */
   private junta(a: THREE.Vector3, b: THREE.Vector3, l1: number, l2: number, lado: THREE.Vector3) { const d = b.clone().sub(a), n = Math.min(d.length(), (l1 + l2) * .999); d.normalize(); const x = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), p = lado.clone().addScaledVector(d, -lado.dot(d)).normalize(); return a.clone().addScaledVector(d, x).addScaledVector(p, h); }
   atualizar(b: Bike | null, dt: number, esterco = b?.guidao ?? 0, corpo = 0) {
-    const cf = b?.frente.comp ?? .04, ct = b?.tras.comp ?? .04, freio = b?.freando ?? 0;
+    const cf = b?.frente.comp ?? .04, ct = b?.tras.comp ?? .04;
     this.direcao.rotation.y = -esterco; this.baixo.position.y = cf / Math.cos(ANG); this.rFrente.rotation.x = -(b?.frente.giro ?? 0); this.rTras.rotation.x = -(b?.tras.giro ?? 0);
-    const E = this.rTras.position; this.balanca.rotation.x = -Math.asin(Math.min(.6, ct / E.z)); for (const [i, m] of this.manetes.entries()) m.rotation.y = (i ? 1 : -1) * freio * .16;
+    const E = this.rTras.position; this.balanca.rotation.x = -Math.asin(Math.min(.6, ct / E.z)); for (const [i, m] of this.manetes.entries()) m.rotation.y = (i ? 1 : -1) * ((i ? b?.tras : b?.frente)?.pressao ?? 0) * .16;
     const A = V(0, .2, .02).applyAxisAngle(V(1, 0, 0), this.balanca.rotation.x).add(this.balanca.position); this.esticar(this.mola, V(0, .5, .03), A);
     // pedala no embalo certo; sem pedalar, volta para os pés nivelados
     const vr = b?.vel ?? 0; if (b && b.pedalando > 0 && !b.noAr && vr < 14) this.ang += dt * Math.min(11, 3 + vr * .8); else { const alvo = Math.round(this.ang / Math.PI) * Math.PI; this.ang += (alvo - this.ang) * Math.min(1, dt * 7); }

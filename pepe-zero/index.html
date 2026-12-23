@@ -1,10 +1,10 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pepe Zero</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/estilo.css"></head><body>
 <canvas id="tela"></canvas>
-<div id="hud" hidden><div class="tempo"><b id="crono">0:00,00</b><span id="parcial"></span></div><div class="vel"><b id="vel">0</b><small>km/h</small></div><div id="aviso" role="status"></div></div>
+<div id="hud" hidden><div class="tempo"><b id="crono">0:00,00</b><span id="parcial"></span></div><div class="vel"><b id="vel">0</b><small>km/h</small></div><div id="freios"><div>Frente <span><i id="pressao-frente"></i></span></div><div>Trás <span><i id="pressao-tras"></i></span></div></div><div id="aviso" role="status"></div></div>
 <main id="menu"><section><p class="local">Downhill do Pepe, Chapecó</p><h1>Pepe Zero</h1><p id="estado">Montando o terreno…</p>
 <div class="acoes"><button id="correr" class="forte" disabled>Descer</button><button id="continuar" hidden>Continuar</button></div>
 <fieldset id="opcoes"><legend>Modo</legend><label><input type="checkbox" id="assistido"> Freio assistido</label><label><input type="checkbox" id="estavel" checked> Câmera estabilizada</label><label><input type="checkbox" id="mudo"> Sem som</label><label><input type="checkbox" id="leve"> Gráficos leves</label></fieldset>
 <p class="recorde" id="recorde"></p>
 <details><summary>Inspecionar setor por setor</summary><div id="setores"></div><p class="nota">No setor: setas ou A/D andam pela pista, W/S mudam a altura, V vê de cima, B começa a descer dali.</p></details>
-<dl><dt>W</dt><dd>pedalar</dd><dt>A D</dt><dd>esterçar; no salto grande, whip</dd><dt>S ou espaço</dt><dd>frear</dd><dt>R</dt><dd>recomeçar</dd><dt>T</dt><dd>último ponto seguro</dd><dt>Esc</dt><dd>pausa</dd></dl></section></main>
+<dl><dt>W</dt><dd>pedalar</dd><dt>A D</dt><dd>esterçar; no salto grande, whip</dd><dt>Q</dt><dd>dianteiro · clique esquerdo</dd><dt>E</dt><dd>traseiro · clique direito</dd><dt>S ou espaço</dt><dd>os dois freios</dd><dt>R</dt><dd>recomeçar</dd><dt>T</dt><dd>último ponto seguro</dd><dt>Esc</dt><dd>pausa</dd></dl></section></main>
 <div id="legenda" hidden></div><script type="module" src="/src/jogo/main.ts"></script></body></html>

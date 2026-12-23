@@ -1,0 +1,8 @@
+ok    Q: aperta só o dianteiro, a barra acompanha e soltar libera | frente 0.93 (barra 0.93), trás 0.00 (barra 0.00), 9 → 7.1 m/s
+ok    E: aperta só o traseiro, a barra acompanha e soltar libera | frente 0.00 (barra 0.00), trás 0.93 (barra 0.93), 9 → 8.2 m/s
+ok    E segurado trava a roda e a barra avisa | travada 0.97
+ok    clique esquerdo: aperta só o dianteiro, a barra acompanha e soltar libera | frente 0.93 (barra 0.93), trás 0.00 (barra 0.00), 9 → 7.2 m/s
+ok    clique direito: aperta só o traseiro, a barra acompanha e soltar libera | frente 0.00 (barra 0.00), trás 0.93 (barra 0.93), 9 → 8.2 m/s
+ok    S: aperta os dois freios, a barra acompanha e soltar libera | frente 0.97 (barra 0.97), trás 0.97 (barra 0.97), 9 → 6.5 m/s
+ok    S não trava nenhuma roda
+ok    manetes presos na curva: perde a frente e volta ao ponto seguro | frente, aviso "Perdeu a frente"
