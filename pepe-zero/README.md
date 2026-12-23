@@ -88,3 +88,7 @@ Os scripts Python em `ferramentas/` refazem a medição do vídeo e pedem `numpy
 - [Relatório](docs/RELATORIO.md): fontes, método, hipóteses e pendências
 - [Evidências](docs/evidencias.csv): o que aparece em cada momento dos vídeos
 - [Planta](docs/planta.svg) e [perfil](docs/perfil.svg)
+
+## O Cláudio
+
+No placar da pista seca mora um adversário: o Cláudio, 1:32,36. A volta saiu de `ferramentas/treinar.ts`, que testa milhares de linhas metro a metro com as teclas do jogador e a mesma física, sem sair da pista. Ela foi refeita no jogo apertando tecla por tecla e deu o mesmo tempo. Marque "Correr contra o Cláudio" para ele entrar como fantasma. Se a física mudar (`VERSAO` em `src/jogo/placar.ts`), ele some do menu até alguém treinar outra volta. Prova: `node ferramentas/ver-rival.mjs pasta`.
