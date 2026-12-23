@@ -26,7 +26,7 @@ export class Bike {
     const f = ponto(s + MEIO, l), r = ponto(s - MEIO, l), hf = this.t.chao(f.x, f.z, projetar(f.x, f.z)), hr = this.t.chao(r.x, r.z, projetar(r.x, r.z));
     this.pitch = Math.atan2(hf - hr, ENTRE); this.y = (hf + hr) / 2 + CURSO - .05; const c = Math.cos(this.pitch);
     this.vx = Math.sin(p.h) * v * c; this.vz = -Math.cos(p.h) * v * c; this.vy = Math.sin(this.pitch) * v;
-    this.whip = this.apoiado = this.wy = this.wp = this.lean = this.guidao = this.noAr = this.impacto = this.derrapa = this.freando = this.along = 0; this.queda = ''; this.frente = roda(); this.tras = roda(); this.seguroS = s; this.voos = [];
+    this.fase = this.ultimoVoo = this.pedalando = this.whip = this.apoiado = this.wy = this.wp = this.lean = this.guidao = this.noAr = this.impacto = this.derrapa = this.freando = this.along = 0; this.queda = ''; this.frente = roda(); this.tras = roda(); this.seguroS = s; this.voos = [];
   }
   get vel() { return Math.hypot(this.vx, this.vy, this.vz); }
   /** y é a altura do centro das rodas no solo + curso. */

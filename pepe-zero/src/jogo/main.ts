@@ -26,7 +26,7 @@ const t0 = performance.now(), imagem = new Imagem(rend, leve), terreno = new Ter
 mundo.cena.add(cam); mundo.cena.add(modelo.raiz); const montagem = performance.now() - t0;
 
 let estado: Estado = 'menu', crono = 0, largou = false, prox = 0, minhas: number[] = [], quedas = 0, treino = false, acum = 0, ultimo = 0, camPitch = -.2, camLean = 0, camY = 0, quedaT = 0, inspS = 0, inspAlt = alturaCamera, cima = false, olhar = 0, corpoZ = 0, corpoV = 0, batida = 0, preso = 0;
-let fase = 0, balanco = 0;
+let fase = 0, balanco = 0, direcao = 0;
 /** O que se vê fica entre os dois últimos passos da física; sem isso cada quadro anda 1 ou 2 passos e a imagem treme. */
 const vis = Object.create(bike) as Bike, MEXE = ['x', 'y', 'z', 'yaw', 'pitch', 'lean', 'guidao', 'whip', 'vy'] as const, de = { b: {} as Record<string, number>, f: { ...bike.frente }, t: { ...bike.tras } };
 const guarda = () => { for (const k of MEXE) de.b[k] = bike[k]; Object.assign(de.f, bike.frente); Object.assign(de.t, bike.tras); };
@@ -39,7 +39,8 @@ const recorde = () => ler<Recorde | null>(chaveRec(), null);
 const mostraRec = () => { const r = recorde(); $('recorde').textContent = r ? `Recorde neste modo: ${fmt(r.total)}` : 'Sem recorde neste modo ainda.'; };
 const aviso = (s: string) => { $('aviso').textContent = s; };
 function mudar(e: Estado) { estado = e; $('menu').hidden = !(e === 'menu' || e === 'pausa' || e === 'fim'); $('hud').hidden = !(e === 'corrida' || e === 'fim'); $('legenda').hidden = e !== 'inspecao'; $('continuar').hidden = e !== 'pausa'; modelo.raiz.visible = e !== 'inspecao' && !captura; if (e !== 'corrida') som.silenciar(); if (e === 'pausa') $('estado').textContent = `Pausado em ${fmt(crono)}`; mostraRec(); teclas.clear(); (document.activeElement as HTMLElement)?.blur(); }
-function largar(s = -4.3, v = 0, l = 0) { bike.por(s, v, l); guarda(); crono = 0; minhas = []; prox = 0; quedas = 0; largou = false; voltaS = -99; treino = s > 0; while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); }
+/** Nada da volta anterior passa para a nova: queda em curso, aviso, câmera, pedalada e tempo do último quadro começam do zero. */
+function largar(s = -4.3, v = 0, l = 0) { bike.por(s, v, l); guarda(); crono = quedaT = preso = batida = direcao = camLean = olhar = fase = balanco = ultimo = 0; minhas = []; prox = 0; quedas = 0; largou = false; voltaS = -99; treino = s > 0; while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); }
 function inspecionar(s: number) { inspS = Math.max(-5, Math.min(sDeT(122), s)); cima = false; mudar('inspecao'); }
 setores.forEach(o => { const b = document.createElement('button'); b.textContent = `${o.n}. ${o.nome}`; b.onclick = () => inspecionar(sDeT(o.t)); $('setores').append(b); });
 $('correr').onclick = () => largar(); $('continuar').onclick = () => { som.iniciar(); ultimo = 0; mudar('corrida'); };
@@ -47,19 +48,19 @@ for (const k of ['assistido', 'estavel', 'mudo'] as const) { marca(k).checked = 
 marca('leve').checked = leve; marca('leve').onchange = () => { op.leve = marca('leve').checked; gravar('pepe-zero.opcoes', op); location.reload(); };
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (estado === 'corrida' || estado === 'inspecao') if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (e.repeat) return; teclas.add(k);
-  if (k === 'escape') { if (estado === 'corrida') mudar('pausa'); else if (estado === 'pausa') { ultimo = 0; mudar('corrida'); } else if (estado === 'inspecao') { mudar('menu'); mundo.aquecer(() => imagem.render(mundo.cena, cam, 0, 1)); $('estado').textContent = 'Pronto.'; } }
+  if (k === 'escape') { if (estado === 'corrida') mudar('pausa'); else if (estado === 'pausa') { ultimo = 0; mudar('corrida'); } else if (estado === 'inspecao') { mudar('menu'); $('estado').textContent = 'Pronto.'; } }
   if (k === 'r' && (estado === 'corrida' || estado === 'fim' || estado === 'pausa')) largar();
   if (k === 't' && estado === 'corrida') voltar(); if (estado === 'inspecao') { if (k === 'v') cima = !cima; if (k === 'b') largar(inspS, 4); }
 });
 addEventListener('keyup', e => teclas.delete(e.key.toLowerCase())); addEventListener('blur', () => { teclas.clear(); if (estado === 'corrida' && !captura) mudar('pausa'); });
 let voltaS = -99;
 /** Volta ao último ponto seguro. Se o jogador trava de novo ali perto, recua mais 8 m. */
-function voltar() { preso = 0; const s = Math.abs(bike.seguroS - voltaS) < 3 && bike.proj.s < voltaS + 14 ? Math.max(-4.3, voltaS - 8) : bike.seguroS; voltaS = s; bike.por(s, s > 6 ? 5 : 0); guarda(); quedaT = 0; camY = bike.y; corpoV = corpoZ = 0; aviso(''); quedas++; }
-const tem = (...k: string[]) => k.some(x => teclas.has(x)); let direcao = 0;
+function voltar() { preso = 0; const s = Math.abs(bike.seguroS - voltaS) < 3 && bike.proj.s < voltaS + 14 ? Math.max(-4.3, voltaS - 8) : bike.seguroS; voltaS = s; bike.por(s, s > 6 ? 5 : 0); guarda(); quedaT = 0; camY = bike.y; corpoV = corpoZ = 0; aviso(''); if (largou) quedas++; }
+const tem = (...k: string[]) => k.some(x => teclas.has(x));
 function comando(dt: number): Comando { const alvo = (tem('d', 'arrowright') ? 1 : 0) - (tem('a', 'arrowleft') ? 1 : 0); direcao += (alvo - direcao) * Math.min(1, dt * (alvo ? 8 : 11)); const f = tem('s', ' ', 'arrowdown') ? 1 : 0; return { pedal: tem('w', 'arrowup') ? 1 : 0, direcao, freio: Math.max(f, op.assistido ? freioAssistido(bike) : 0) }; }
 const NOMES: Record<string, string> = { tronco: 'Pegou a árvore', aterrissagem: 'Recepção forte demais', tombo: 'Capotou', fora: 'Saiu da pista' };
 function corrida(dt: number) {
-  if (quedaT > 0) { quedaT -= dt; crono += dt; if (quedaT <= 0) voltar(); return; }
+  if (quedaT > 0) { quedaT -= dt; if (largou) crono += dt; if (quedaT <= 0) voltar(); return; }
   acum += Math.min(dt, .1);
   while (acum >= DT) { acum -= DT; const ar = bike.noAr; guarda(); bike.passo(comando(DT)); if (ar > .15 && !bike.noAr) { batida = Math.min(.12, bike.impacto * .02); som.batida(bike.impacto); }
     if (!largou && bike.proj.s > -3.2) { largou = true; aviso(''); } if (largou) crono += DT;
@@ -91,7 +92,7 @@ function ajustaNitidez(ms: number) { if (estado !== 'corrida' || ms > 90) return
 function laco(agora: number) { if (!captura) requestAnimationFrame(laco); const dt = ultimo ? Math.min(.1, (agora - ultimo) / 1000) : 0; if (ultimo) { quadros.push(agora - ultimo); if (!captura) ajustaNitidez(agora - ultimo); if (quadros.length > 900) quadros.shift(); } ultimo = agora; mundo.tempo(agora / 1000); if (estado === 'corrida') { corrida(dt); som.atualizar(bike.vel, bike.frente.contato || bike.tras.contato, bike.derrapa); $('crono').textContent = fmt(crono); $('vel').textContent = String(Math.round(bike.vel * 3.6)); } camera(dt); imagem.render(mundo.cena, cam, estado === 'corrida' ? dt : 0, mundo.exposicao(cam.position.x, cam.position.z)); }
 /** Interface usada pelos testes e pela comparação com os quadros da run. */
 const api = {
-  bike, terreno, mundo, rend, cam, imagem, modelo, quadros, montagem, largar, sDeT, tDeS, ponto, projetar, estado: () => estado, nitidez: () => escala, crono: () => crono, inspecionar,
+  bike, terreno, mundo, rend, cam, imagem, modelo, quadros, montagem, largar, sDeT, tDeS, ponto, projetar, estado: () => estado, nitidez: () => escala, crono: () => crono, quedas: () => quedas, inspecionar,
   /** Mesma posição do vídeo: tempo, desvio lateral, giro extra e arfagem da câmera em graus. */
   vista(t: number, l = 0, giro = 0, arf = arfagemCamera(t), rol = 0, alt = alturaCamera, fov = 112) { const p = ponto(sDeT(t) - .45, l), y = terreno.chao(p.x, p.z, projetar(p.x, p.z)); modelo.raiz.visible = false; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(p.x, y + alt, p.z); cam.rotation.set(arf * Math.PI / 180 - declividade(sDeT(t)), -p.h - (desvioCamera(t) + giro) * Math.PI / 180, -rol * Math.PI / 180); mundo.seguirSol(p.x, p.y, p.z, p.h); imagem.render(mundo.cena, cam, 0, mundo.exposicao(p.x, p.z)); },
 };
