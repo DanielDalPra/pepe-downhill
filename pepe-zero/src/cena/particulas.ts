@@ -50,7 +50,7 @@ export class Particulas {
     for (const k of [1, -1] as const) {
       const w = k === 1 ? b.frente : b.tras; if (!w.contato || (!b.queda && v < .6)) continue; const x = b.x + sy * .61 * k, z = b.z - cy * .61 * k, p = projetar(x, z, b.proj.s + k * .61); if (!p) continue;
       const y = this.terreno.chao(x, z, p), fora = Math.abs(p.l) - this.terreno.larg(p.s) / 2, grama = fora > .15 ? Math.min(1, (fora - .15) / .5) : 0, apoio = this.terreno.pecas.some(o => o.o.tipo === 'apoio' && p.s > o.a && p.s < o.b && p.l * o.o.lado > 0), mato = apoio ? 0 : grama, chao = 1 - mato;
-      const raspa = Math.min(1, b.derrapa * 1.1 + w.bloqueio * .9 + (b.queda ? .8 : 0)), curva = Math.min(1, Math.abs(b.wy) * v / 9), pancada = pousou ? Math.min(1, b.impacto / 5) : 0;
+      const raspa = b.queda ? .1 : Math.min(1, b.derrapa * 1.1 + w.bloqueio * .9), curva = Math.min(1, Math.abs(b.wy) * v / 9), pancada = pousou ? Math.min(1, b.impacto / 5) : 0;
       // quantas por segundo: poeira, torrão, folha, grama
       const taxa = [chao * (Math.max(0, v - 3) * 2.2 + 26 * curva + 95 * raspa), chao * (v * .8 + 14 * curva + 70 * raspa), (mata ? v * 1.1 + 24 * raspa * chao : 0) + mato * v * (mata ? 5 : 1), mato * (v * 9 + 40 * raspa), 0], agua = this.chuva * chao * this.agua(p.s, p.l), jato = [chao * 16 * pancada, chao * 14 * pancada, (mata ? 7 : 0) * pancada, mato * 26 * pancada, 0]; if (this.chuva) { taxa[0] = jato[0] = 0; taxa[1] = taxa[1] * 2.2 + chao * v * 1.6; taxa[4] = chao * Math.max(0, v - 1.5) * 3.2 + agua * v * 34; jato[1] *= 1.8; jato[4] = (10 + 50 * agua) * chao * pancada; }
       for (let c = 0 as Tipo; c < 5; c++) { this.sobra[c] += taxa[c] * dt * q + jato[c] * q; for (; this.sobra[c] >= 1; this.sobra[c]--) {

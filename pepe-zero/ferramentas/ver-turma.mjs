@@ -1,0 +1,9 @@
+// Fotografa a piazada, o tombo e as manobras. Uso: node ferramentas/ver-turma.mjs pasta
+import puppeteer from 'puppeteer-core'; import { mkdirSync } from 'node:fs'; const dir = process.argv[2] ?? 'capturas'; mkdirSync(dir, { recursive: true });
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }), espera = ms => new Promise(r => setTimeout(r, ms));
+try { const p = await b.newPage(); p.on('pageerror', e => console.log('ERRO', e.message, e.stack?.slice(0, 300))); await p.setViewport({ width: 1280, height: 720 }); await p.goto('http://127.0.0.1:5190/'); await p.waitForFunction('window.pepe', { timeout: 60000 }); const foto = n => p.screenshot({ path: `${dir}/${n}.jpg`, quality: 88 });
+  await p.evaluate(() => { document.querySelector('#piazada').click(); }); await p.waitForFunction('pepe.piazada.gente.length===3'); await espera(400); await p.click('#correr'); await espera(400); await foto('gate'); await p.keyboard.down('w');
+  for (const [n, ms] of [['sai', 1500], ['salto', 2200], ['campo', 3500]]) { await espera(ms); await foto(n); } console.log(await p.evaluate(() => ({ s: pepe.bike.proj.s.toFixed(0), turma: pepe.piazada.gente.map(a => a.nome + ' ' + a.b.proj.s.toFixed(0)), q: pepe.quedas(), fps: Math.round(1000 / (pepe.quadros.slice(-90).reduce((a, b) => a + b, 0) / 90)) })));
+  // tombo: contra a árvore, com a roda da frente travada e recepção ruim
+  await p.keyboard.up('w'); for (const [k, v] of [['frente', 9], ['tombo', 10]]) { await p.evaluate((k, v) => { pepe.largar(pepe.sDeT(k === 'frente' ? 21 : 34), v); }, k, v); await espera(500); await p.evaluate(k => { pepe.bike.queda = k; }, k); for (let i = 0; i < 4; i++) { await espera(i ? 330 : 160); await foto(`${k}${i}`); } await espera(1200); }
+  await foto('depois'); } finally { await b.close(); }

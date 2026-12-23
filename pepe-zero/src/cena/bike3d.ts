@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Quadro } from '../jogo/fita';
 import type { Pintura } from './pintura';
 import { Piloto } from './piloto';
+import { Tombo } from './tombo';
+import type { Terreno } from '../pista/terreno';
 import { TELA, type Acervo, type Dados, type Pecas } from './acervo';
 
 /**
@@ -132,8 +134,12 @@ export class Bike3D {
   solta(i: 0 | 1) { const m = this.c.mao[i], s = i ? 1 : -1; this.maos.add(m); m.position.copy(punho(s)); m.rotation.set(-.3, -s * .185, 0); }
   /** No menu a bike fica parada no cavalete, sem piloto. */
   vitrine(v: boolean) { this.piloto.visible = this.maos.visible = !v; this.cavalete.visible = v; }
-  /** Na queda o piloto larga a bike: braços, mãos e pernas saem de cena. */
-  soltar(v: boolean) { this.piloto.visible = this.maos.visible = !v; }
+  /** Na queda o piloto larga a bike e o corpo rola pelo chão por conta própria. */
+  private corpo?: Tombo; private embalo = V(0, 0, 0); private vaiCair = false;
+  soltar(v: boolean, t?: Terreno) { if (v === this.vaiCair) return; this.vaiCair = v; if (!v) { this.corpo = undefined; for (const i of [0, 1] as const) this.solta(i); return; } if (!t || !this.c.ultimas || !this.piloto.visible) return;
+    this.raiz.updateMatrixWorld(); const e = this.embalo, n = Math.hypot(e.x, e.z), eixo = n > .5 ? V(-e.z / n, 0, e.x / n).negate() : V(1, 0, 0); this.corpo = new Tombo(t, this.c.ultimas, this.raiz.matrixWorld, e.clone().multiplyScalar(.85), eixo, Math.min(6, 1.5 + n * .5)); }
+  /** Onde está o peito de quem caiu, no mundo. */
+  get caido() { return this.corpo?.meio; }
   atualizar(b: Quadro | null, dt: number, esterco = b?.guidao ?? 0, corpo = 0, cabeca?: THREE.Object3D) {
     if (!this.dd) return;
     cabeca?.updateMatrixWorld();
@@ -144,6 +150,8 @@ export class Bike3D {
     const vr = b?.vel ?? 0; if (b && b.pedalando > 0 && !b.noAr && vr < 14) this.ang += dt * Math.min(11, 3 + vr * .8); else { const alvo = Math.round(this.ang / Math.PI) * Math.PI; this.ang += (alvo - this.ang) * Math.min(1, dt * 7); }
     this.pedivela.rotation.x = -this.ang; const mc = this.pedivela.position;
     this.raiz.updateMatrixWorld(); const inv = this.raiz.matrixWorld.clone().invert(), pes = [-1, 1].map(s => { const p = V(s * .133, 0, s * .165).applyAxisAngle(V(1, 0, 0), -this.ang).add(mc); this.raiz.getObjectByName(`pedal${s}`)!.position.copy(p); return p; });
+    if (b && !this.vaiCair) this.embalo.set(b.vx, b.vy, b.vz);
+    if (this.corpo) { this.corpo.passo(dt); const j = this.corpo.juntas(inv); this.c.desenhar(j); for (const i of [0, 1]) { const m = this.c.mao[i], d = j.pulso[i].clone().sub(j.cotovelo[i]).normalize(); if (m.parent !== this.raiz) this.raiz.add(m); m.position.copy(j.pulso[i]).addScaledVector(d, .1); m.quaternion.setFromUnitVectors(V(0, 0, -1), d); } return; }
     if (this.piloto.visible) this.c.pilotar(b, this.raiz, pes, [0, 1].map(i => this.c.mao[i].localToWorld(V(0, .044, .108)).applyMatrix4(inv)), this.ang, dt, cabeca, inv);
   }
 }

@@ -34,6 +34,7 @@ export class Piloto {
   private base = osso;
   /** Põe a malha nas juntas. Serve para quem pilota, para quem cai e para quem está em pé. */
   desenhar(j: Juntas) {
+    this.ultimas = j;
     const O = this.ossos, meio = j.bacia, topo = j.peito, cima = j.ombro[0].clone().add(j.ombro[1]).multiplyScalar(.5), larg = j.ombro[1].clone().sub(j.ombro[0]), fp = larg.clone().cross(cima.clone().sub(topo)).negate(); if (fp.lengthSq() < 1e-8) fp.copy(j.frente);
     const bacia = j.quadril[1].clone().sub(j.quadril[0]), fb = bacia.clone().cross(topo.clone().sub(meio)).negate(); if (fb.lengthSq() < 1e-8) fb.copy(j.frente);
     this.base(O[0].b.matrix, meio, topo, fb); this.base(O[1].b.matrix, topo, cima, fp); const up = Y.clone().applyQuaternion(j.cabeca), fr = V(0, 0, -1).applyQuaternion(j.cabeca); this.base(O[2].b.matrix, j.pescoco, j.pescoco.clone().add(up), fr);
@@ -43,6 +44,7 @@ export class Piloto {
       this.pes[i].position.copy(j.tornozelo[i]); this.pes[i].rotation.set(j.pe[i], i ? -.1 : .1, 0); }
     for (const o of O) o.b.matrixWorldNeedsUpdate = true;
   }
+  /** Última pose desenhada; é dela que o tombo parte. */ ultimas?: Juntas;
   /** Esquece o embalo: recomeço, corte de câmera ou bike que pulou de lugar. */
   soltar() { this.corpoY = NaN; }
   /**
