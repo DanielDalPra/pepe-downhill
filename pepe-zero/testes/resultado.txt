@@ -5,23 +5,28 @@ ok    curva 2 esquerda ~80 | -60°
 ok    curva 3 esquerda 90 | -99°
 ok    curva 4 direita | 139°
 ok    direita do piloto é +X na largada
-ok    parado com freio, suspensão assenta | dy -0.001
-ok    esterço esquerda | -37°
-ok    esterço direita | 37°
+ok    parado com freio, suspensão assenta | dy -0.002
+ok    esterço esquerda | -29°
+ok    esterço direita | 29°
 ok    arranca de 0 a 25 km/h em menos de 2,2 s | 1.97 s
-ok    freia de 32 km/h em menos de 7 m | 4.3 m, 0.94 s
-ok    curva no limite a 5 m/s sem sair de lado | maior ângulo de escorregamento 5.1°
-ok    curva no limite a 8 m/s sem sair de lado | maior ângulo de escorregamento 3.2°
-ok    Mesa 1: voo depende da velocidade | 5 m/s → 0.8 m, 0.18 s   10 m/s → 7.8 m, 0.94 s 
-ok    Mesa 2: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.6 m, 0.90 s 
-ok    Mesa 3: voo depende da velocidade | 5 m/s → 0.6 m, 0.14 s   10 m/s → 7.6 m, 0.92 s 
-ok    Duplo 1: voo depende da velocidade | 5 m/s → 2.0 m, 0.41 s   9.5 m/s → 4.5 m, 0.51 s 
-ok    Mesa isolada: voo depende da velocidade | 6 m/s → 0.0 m, 0.00 s   12 m/s → 7.5 m, 0.65 s 
-ok    Duplo 2: voo depende da velocidade | 5 m/s → 2.0 m, 0.40 s   9.5 m/s → 5.0 m, 0.63 s 
-ok    Rampa cinza: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   9 m/s → 3.4 m, 0.40 s 
-ok    Duplo 1: curto a 7 m/s, passa o vão a 11 m/s | vão 4.4 m, 2.9 m tombo, 7.1 m
-ok    Duplo 2: curto a 7 m/s, passa o vão a 11 m/s | vão 3.6 m, 2.4 m , 8.3 m
-ok    segurando só W sai da linha | sai em t≈26.4 do vídeo, fim: fora
+ok    freia de 32 km/h em menos de 7 m | 6.9 m, 1.38 s
+ok    curva no limite a 5 m/s sem sair de lado | maior ângulo de escorregamento 3.8°
+ok    curva no limite a 8 m/s sem sair de lado | maior ângulo de escorregamento 2.2°
+ok    toque no freio, reto: a bike não roda | giro a mais: metade até 0°, 90% até 1°, pior 4°
+ok    toque no freio, em curva: a bike não roda | giro a mais: metade até 3°, 90% até 7°, pior 15°
+ok    freada longa, reto: a bike não roda | giro a mais: metade até 0°, 90% até 5°, pior 21°
+ok    freada longa, em curva: a bike não roda | giro a mais: metade até 10°, 90% até 16°, pior 29°
+ok    toque no freio tira só um pouco de velocidade | 25 → 23 km/h
+ok    Mesa 1: voo depende da velocidade | 5 m/s → 0.8 m, 0.18 s   10 m/s → 7.5 m, 0.90 s 
+ok    Mesa 2: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.2 m, 0.86 s 
+ok    Mesa 3: voo depende da velocidade | 5 m/s → 0.7 m, 0.15 s   10 m/s → 7.2 m, 0.88 s 
+ok    Duplo 1: voo depende da velocidade | 5 m/s → 1.8 m, 0.36 s   9.5 m/s → 3.7 m, 0.41 s 
+ok    Mesa isolada: voo depende da velocidade | 6 m/s → 0.0 m, 0.00 s   12 m/s → 7.5 m, 0.66 s 
+ok    Duplo 2: voo depende da velocidade | 5 m/s → 2.0 m, 0.39 s   9.5 m/s → 3.7 m, 0.46 s 
+ok    Rampa cinza: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   9 m/s → 3.3 m, 0.39 s 
+ok    Duplo 1: curto a 7 m/s, passa o vão a 11 m/s | vão 4.4 m, 3.0 m , 7.0 m
+ok    Duplo 2: curto a 7 m/s, passa o vão a 11 m/s | vão 3.6 m, 2.4 m , 8.4 m
+ok    segurando só W sai da linha | sai em t≈25.4 do vídeo, fim: fora
 ok    voltar ao ponto seguro sempre deixa seguir
-ok    percurso inteiro é pilotável até a estrada | 101.6 s, quedas 0 
+ok    percurso inteiro é pilotável até a estrada | 102.9 s, quedas 0 
 ok    piloto de teste termina com no máximo 2 quedas

@@ -56,16 +56,17 @@ Daniel confirmou em 22/12/2026 que a peça dos 17,9 s é o bump baixo. No mesmo 
 
 ## Bike
 
-Daniel achou a primeira versão sem aderência, aceleração e freio. Medidas na reta depois da jumpline, antes e depois do ajuste:
+Daniel achou a primeira versão sem aderência e a segunda dura, com a bike rodando ao tocar no freio. O defeito foi reproduzido: numa freada longa em curva a 36 km/h, a segunda versão girava 94° a mais na metade dos pontos testados.
 
-| Medida | Antes | Agora |
-|---|---|---|
-| 0 a 25 km/h | 4,3 s | 2,0 s |
-| Frear de 32 km/h até parar | 8,3 m | 4,3 m |
-| Giro em 0,7 s a 18 km/h | 59° | 79° |
-| Giro em 0,7 s a 29 km/h | 40° | 49° |
+A referência de pegada foi o No Flat Ground, de Split82. O jogo foi jogado por teclado e medido pelo velocímetro. Nenhum código ou arte dele entrou aqui. Lá o freio entra aos poucos, desacelera cerca de 6 m/s², não gira a bike, e o corpo do piloto se move separado dela.
 
-Os valores buscam resposta boa no teclado e não foram medidos numa bike real. A freada é mais forte que a de uma bike de verdade. O modelo 3D segue o que a run mostra: guidão bronze, hastes douradas, para-lama preto, cabos à frente da mesa e pneu com cravos. As partes que o vídeo não mostra, como balança e amortecedor, são desenho próprio.
+| Medida | Versão 1 | Versão 2 | Agora |
+|---|---|---|---|
+| 0 a 25 km/h | 4,3 s | 2,0 s | 2,0 s |
+| Frear de 32 km/h até parar | 8,3 m | 4,3 m | 6,9 m |
+| Toque de 0,15 s no freio a 25 km/h | não medido | não medido | cai para 23 km/h |
+
+Na versão atual, em 78 freadas longas em curva ao longo da pista, metade girou até 10° a mais que a mesma curva sem freio, 90% até 16°, e a pior 29°. Os valores buscam resposta boa no teclado e não foram medidos numa bike real. O modelo 3D segue o que a run mostra: guidão bronze, hastes douradas, para-lama preto, cabos à frente da mesa e pneu com cravos. As partes que o vídeo não mostra, como balança e amortecedor, são desenho próprio.
 
 ## Chuva e época
 
@@ -84,8 +85,8 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Mesas, devagar e rápido | o voo muda com a velocidade |
 | Duplo 1 e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
 | Corredor estreito | passou sem queda |
-| Descida completa por teclado, com freio assistido | três até a estrada, de 103 a 118 s, com 0, 1 e 2 quedas |
-| Descida completa na simulação de física | 102 s sem queda; a run leva cerca de 112 s |
+| Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em 106 s, com 1 queda |
+| Descida completa na simulação de física | 103 s sem queda; a run leva cerca de 112 s |
 | Quadros por segundo | 144 em quatro trechos; 99% dos quadros em até 7,1 ms |
 
 As teclas foram apertadas por um roteiro, não por uma pessoa. Os 144 quadros por segundo são o limite da tela desta máquina e valem só para ela. O som não foi avaliado de ouvido. Os registros estão em `testes/`.

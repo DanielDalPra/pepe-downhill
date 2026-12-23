@@ -1,3 +1,3 @@
-ok    descida completa no teclado até a estrada | 102.97 s, quedas 0, voltas com T 0, t 121.3
+ok    descida completa no teclado até a estrada | 105.97 s, quedas 1, voltas com T 0, t 121.3
 ok    recorde guardado neste modo
 ok    R recomeça depois da chegada
