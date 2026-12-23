@@ -1,4 +1,4 @@
-import type { Terreno } from '../pista/terreno';
+import { suave, type Terreno } from '../pista/terreno';
 import { ponto, projetar, S1, type Proj } from '../pista/eixo';
 
 /** Passo fixo. O render interpola entre dois passos. */
@@ -95,9 +95,10 @@ export class Bike {
     const solta = tr.contato ? tr.bloqueio * Math.min(1, v / 4) : 0, alinhar = Math.sign(beta) * Math.max(0, Math.abs(beta) - .03) * (contatos ? 5 * (1 - .85 * solta) : 2.5);
     // Roda de trás travada: a traseira abre para fora e a bike aponta para dentro; reto, só rebola um pouco. Roda da frente travada: o guidão perde efeito.
     const giro = contatos ? frente * Math.tan(esterco) / ENTRE * (1 - .85 * fr.bloqueio) + solta * (Math.tan(this.tomba) * 1.6 * Math.max(0, 1 - Math.abs(beta) / .6) + .14 * Math.sin(this.proj.s * 2.3)) : c.direcao * .3;
-    // Curva com apoio: a parede inclinada empurra para dentro e a bike vira junto, mesmo sem esterçar. Fora dos apoios nada muda.
-    const banco = contatos && lp && Math.sign(inclina) === -lp ? Math.max(-1, Math.min(1, inclina)) : 0; this.apoiado += (banco - this.apoiado) * Math.min(1, DT * 10);
-    const embala = contatos ? G * this.apoiado / Math.max(v, 6) * Math.max(0, Math.min(1, (v - 2) / 4)) * (1 - .75 * this.freando) : 0;
+    // Curva com apoio: a parede escora. A bike encaixa nela e faz a curva junto; rápido ela sobe, devagar ela desce, e a tecla escolhe a altura da linha em vez de virar solta.
+    // Isto só decide para onde a bike aponta: quem faz a curva é a força da parede e do pneu, com o limite de sempre. Fora dos apoios nada muda.
+    const banco = contatos && lp && Math.sign(inclina) === -lp ? Math.max(-1, Math.min(1, inclina)) : 0; this.apoiado += (banco - this.apoiado) * Math.min(1, DT * (Math.abs(banco) < Math.abs(this.apoiado) ? 2.5 : 10));
+    const embala = contatos ? this.escora(this.curva(this.proj), v, c.direcao, giro) * (1 - .6 * solta) * (1 - .7 * fr.bloqueio) * (1 - .8 * suave(.08, .3, Math.abs(beta))) /* pneu já escorregando não vira mais por força da parede */ : 0;
     this.wy += (giro + embala + alinhar - this.wy) * Math.min(1, DT * (contatos ? 18 : 2.2)); this.along += (longo / M - this.along) * Math.min(1, DT * 10);
     this.vx += fx / M * DT; this.vy += fy / M * DT; this.vz += fz / M * DT;
     this.wp += tp / INERCIA * DT;
@@ -129,6 +130,21 @@ export class Bike {
   private aperta(w: Roda, manete: number, junto: number) {
     const alvo = Math.max(manete, junto); w.pressao += (alvo - w.pressao) * Math.min(1, DT * (alvo > w.pressao ? manete > junto ? 6 : 8 : 16)); w.bruto = manete > junto || (!junto && w.bruto && w.pressao > .02);
   }
+  /** Quanto a parede muda o giro pedido pelo guidão, em rad/s. */
+  private escora(lado: number, v: number, tecla: number, giro: number) {
+    const p = this.proj, q = lado && this.t.pecas.find(q => q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b && q.o.lado === lado); if (!q || q.o.tipo !== 'apoio') return 0;
+    const w2 = this.t.larg(p.s) / 2, parede = Math.abs(this.apoiado), t = tecla * lado, ent = suave(q.a, q.a + 1, p.s) * (1 - suave(q.b - 1, q.b, p.s));
+    // no pé da parede, com a tecla para dentro, a velocidade ainda empurra para fora: a bike acompanha a curva em vez de cortar por dentro
+    const a = Math.max(suave(.08, .32, parede), t < 0 ? .85 * -t * ent * suave(-w2 * .8, -w2 * .1, p.l * lado) : 0) * suave(2, 4.5, v); if (!a) return 0;
+    const ang = (x: number) => Math.atan2(Math.sin(x), Math.cos(x)), fora = Math.max(0, p.l * lado), k = Math.max(0, -lado * ang(ponto(p.s + 2.6).h - ponto(p.s - 1).h) / 3.6), raio = k / (1 + k * fora);
+    // psi: quanto a bike aponta para fora da linha da curva. pede: inclinação que esta velocidade exige aqui.
+    const psi = ang(this.yaw - ponto(p.s).h) * lado, pede = v * v * raio / G, u = (fora - w2 + .9) / q.o.larg;
+    let alvo = entre((pede - parede - .2) * .22, -.09, .1) + (t > 0 ? .13 : .17) * t;
+    // perto da borda o piloto segura a linha; rápido demais para a altura da parede, ela não segura
+    alvo -= .3 * suave(.5, .95, u) * (1 - suave(1.7, 2.6, pede));
+    const w = -lado * v * Math.cos(psi) * raio + lado * entre((alvo - psi) * 4.2, -2.6, 2.6);
+    return a * (w - giro);
+  }
   /** Whip: só abre em voo longo, segue a tecla e volta sozinho antes de tocar o chão. */
   private voa(c: Comando, contatos: number, v: number) {
     let alvo = 0, r = 14; if (!contatos) { const h = Math.max(0, this.y - CURSO - this.t.chao(this.x, this.z, this.proj)), cai = (this.vy + Math.sqrt(this.vy * this.vy + 2 * G * h)) / G, voo = this.noAr + cai, grande = Math.max(0, Math.min(1, (voo - .4) / .25)) * Math.min(1, v / 6); r = cai < .26 ? 11 : 6.5; if (cai >= .26) alvo = c.direcao * .85 * grande; }
@@ -136,6 +152,8 @@ export class Bike {
   }
   /** Inclinação lateral da terra sob a roda. Pedra encostada na curva não conta: a face dela não é parede de apoio. */
   private parede(x: number, z: number, cy: number, sy: number) { const e = .15, k = 1 / (2 * e); let gx = (this.t.malha(x + e, z) - this.t.malha(x - e, z)) * k, gz = (this.t.malha(x, z + e) - this.t.malha(x, z - e)) * k; const m = Math.hypot(gx, gz); if (m > 1.3) { gx *= 1.3 / m; gz *= 1.3 / m; } return -(gx * cy + gz * sy); }
+  /** Lado da parede da curva em que a bike está, mesmo rodando no chão plano dela. */
+  private curva(p: Proj): number { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b) return q.o.lado; return 0; }
   private ladoApoio(p: Proj): number { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b && p.l * q.o.lado > 0) return q.o.lado; return 0; }
   /** Ponto de volta nunca fica em cima de salto, dentro de vão ou colado na rampa. Antes de duplo sobra embalo para passar o vão. */
   private plano(s: number) { return !this.t.pecas.some(q => (q.o.tipo === 'duplo' || q.o.tipo === 'mesa' || q.o.tipo === 'degrau' || (q.o.tipo === 'rolo' && q.o.h > .5)) && s > q.a - (q.o.tipo === 'duplo' ? 16 : 2.5) && s < q.b + .5); }
