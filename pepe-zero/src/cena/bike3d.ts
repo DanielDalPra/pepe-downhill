@@ -121,7 +121,8 @@ export class Bike3D {
   private esticar(o: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) { const d = b.clone().sub(a), n = d.length(); o.position.copy(a); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.divideScalar(n)); o.scale.set(1, n, 1); }
   /** Junta do meio de dois segmentos de comprimento l1 e l2, dobrada para o lado indicado. */
   private junta(a: THREE.Vector3, b: THREE.Vector3, l1: number, l2: number, lado: THREE.Vector3) { const d = b.clone().sub(a), n = Math.min(d.length(), (l1 + l2) * .999); d.normalize(); const x = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), p = lado.clone().addScaledVector(d, -lado.dot(d)).normalize(); return a.clone().addScaledVector(d, x).addScaledVector(p, h); }
-  atualizar(b: Bike | null, dt: number, esterco = b?.guidao ?? 0, corpo = 0) {
+  atualizar(b: Bike | null, dt: number, esterco = b?.guidao ?? 0, corpo = 0, cabeca?: THREE.Object3D) {
+    cabeca?.updateMatrixWorld();
     const cf = b?.frente.comp ?? .04, ct = b?.tras.comp ?? .04;
     this.direcao.rotation.y = -esterco; this.baixo.position.y = cf / Math.cos(ANG); this.rFrente.rotation.x = -(b?.frente.giro ?? 0); this.rTras.rotation.x = -(b?.tras.giro ?? 0);
     const E = this.rTras.position; this.balanca.rotation.x = -Math.asin(Math.min(.6, ct / E.z)); for (const [i, m] of this.manetes.entries()) m.rotation.y = (i ? 1 : -1) * ((i ? b?.tras : b?.frente)?.pressao ?? 0) * .16;
@@ -134,7 +135,7 @@ export class Bike3D {
       const pe = V(s * .078, 0, s * .165).applyAxisAngle(V(1, 0, 0), -this.ang).add(mc).add(V(s * .055, 0, 0)); this.raiz.getObjectByName(`pedal${s}`)!.position.copy(pe); this.tenis[i].position.copy(pe); this.tenis[i].rotation.y = -s * .1;
       const torn = pe.clone().add(V(0, .1, .04)), quadril = V(s * .1, .93, .42), joelho = this.junta(torn, quadril, .42, .42, V(s * .55, .1, -1)); this.piloto.getObjectByName(`joelho${s}`)!.position.copy(joelho);
       for (const p of this.pernas) if (p.s === s) this.esticar(p.mesh, p.parte ? joelho : torn, p.parte ? quadril : joelho);
-      pt.copy(punho(s)).add(V(s * .006, .038, .036)); this.direcao.localToWorld(pt).applyMatrix4(inv); const ombro = V(s * .2, 1.4, .34 + corpo * 1.3), cot = this.junta(pt, ombro, .27, .3, V(s, -.25, .3)); for (const p of this.bracos) if (p.s === s) this.esticar(p.mesh, p.parte ? cot : pt, p.parte ? ombro : cot);
+      pt.copy(punho(s)).add(V(s * .006, .038, .036)); this.direcao.localToWorld(pt).applyMatrix4(inv); /* o ombro acompanha a cabeça: preso só na bike, ao deitar ele passava na frente da câmera */ const ombro = cabeca ? cabeca.localToWorld(V(s * .2, -.26, .16)).applyMatrix4(inv) : V(s * .2, 1.4, .34 + corpo * 1.3), cot = this.junta(pt, ombro, .27, .3, V(s, -.25, .3)); for (const p of this.bracos) if (p.s === s) this.esticar(p.mesh, p.parte ? cot : pt, p.parte ? ombro : cot);
     }
   }
 }

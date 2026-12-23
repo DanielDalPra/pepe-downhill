@@ -94,7 +94,7 @@ function camera(dt: number) {
   /* a cabeça vai junto com a bike para dentro da curva */ const lado = Math.sin(corpoL) * 1.12;
   cam.position.set(vis.x - Math.sin(h) * r + Math.cos(h) * lado, camY + alturaCamera - .18 - batida - sq - (1 - Math.cos(corpoL)) * 1.1, vis.z + Math.cos(h) * r + Math.sin(h) * lado); cam.rotation.set(camPitch, -h - olhar - vis.whip * .22, -camLean - sq * .9 * (Math.sign(vis.lean) || 1) /* a cabeça cai para o lado da bike */);
   const fv = 78 + Math.min(12, vis.vel * .75); if (Math.abs(fv - cam.fov) > .05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
-  const rola = vis.whip * .75, hb = h + vis.whip, sobe = 1.05 * (1 - Math.cos(rola)), vai = 1.05 * Math.sin(rola); /* no whip a bike gira pelo guidão e joga a traseira, em vez de girar pelo pneu */ modelo.raiz.position.set(vis.x - Math.cos(hb) * vai, vis.y - CURSO + sobe, vis.z - Math.sin(hb) * vai); modelo.raiz.rotation.set(vis.pitch, -hb, -inc - rola, 'YXZ'); modelo.atualizar(vis, estado === 'corrida' ? dt : 0, vis.guidao * 1.25, corpoZ);
+  const rola = vis.whip * .75, hb = h + vis.whip, sobe = 1.05 * (1 - Math.cos(rola)), vai = 1.05 * Math.sin(rola); /* no whip a bike gira pelo guidão e joga a traseira, em vez de girar pelo pneu */ modelo.raiz.position.set(vis.x - Math.cos(hb) * vai, vis.y - CURSO + sobe, vis.z - Math.sin(hb) * vai); modelo.raiz.rotation.set(vis.pitch, -hb, -inc - rola, 'YXZ'); modelo.atualizar(vis, estado === 'corrida' ? dt : 0, vis.guidao * 1.25, corpoZ, cam);
   mundo.seguirSol(vis.x, vis.y, vis.z, h);
 }
 const quadros: number[] = []; let escala = 1, soma = 0, conta = 0, folga = 0, subidas = 0;
