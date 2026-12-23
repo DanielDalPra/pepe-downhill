@@ -47,7 +47,7 @@ for (const k of ['assistido', 'estavel', 'mudo'] as const) { marca(k).checked = 
 marca('leve').checked = leve; marca('leve').onchange = () => { op.leve = marca('leve').checked; gravar('pepe-zero.opcoes', op); location.reload(); };
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (estado === 'corrida' || estado === 'inspecao') if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (e.repeat) return; teclas.add(k);
-  if (k === 'escape') { if (estado === 'corrida') mudar('pausa'); else if (estado === 'pausa') { ultimo = 0; mudar('corrida'); } else if (estado === 'inspecao') { mudar('menu'); $('estado').textContent = 'Pronto.'; } }
+  if (k === 'escape') { if (estado === 'corrida') mudar('pausa'); else if (estado === 'pausa') { ultimo = 0; mudar('corrida'); } else if (estado === 'inspecao') { mudar('menu'); mundo.aquecer(() => imagem.render(mundo.cena, cam, 0, 1)); $('estado').textContent = 'Pronto.'; } }
   if (k === 'r' && (estado === 'corrida' || estado === 'fim' || estado === 'pausa')) largar();
   if (k === 't' && estado === 'corrida') voltar(); if (estado === 'inspecao') { if (k === 'v') cima = !cima; if (k === 'b') largar(inspS, 4); }
 });
@@ -96,4 +96,4 @@ const api = {
   vista(t: number, l = 0, giro = 0, arf = arfagemCamera(t), rol = 0, alt = alturaCamera, fov = 112) { const p = ponto(sDeT(t) - .45, l), y = terreno.chao(p.x, p.z, projetar(p.x, p.z)); modelo.raiz.visible = false; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(p.x, y + alt, p.z); cam.rotation.set(arf * Math.PI / 180 - declividade(sDeT(t)), -p.h - (desvioCamera(t) + giro) * Math.PI / 180, -rol * Math.PI / 180); mundo.seguirSol(p.x, p.y, p.z, p.h); imagem.render(mundo.cena, cam, 0, mundo.exposicao(p.x, p.z)); },
 };
 (window as unknown as { pepe: typeof api }).pepe = api;
-$('estado').textContent = 'Pronto.'; $<HTMLButtonElement>('correr').disabled = false; mudar('menu'); if (captura) { $('menu').hidden = true; } requestAnimationFrame(laco);
+mundo.aquecer(() => imagem.render(mundo.cena, cam, 0, 1)); $('estado').textContent = 'Pronto.'; $<HTMLButtonElement>('correr').disabled = false; mudar('menu'); if (captura) { $('menu').hidden = true; } requestAnimationFrame(laco);

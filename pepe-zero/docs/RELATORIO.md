@@ -93,6 +93,8 @@ Da curva 1 até a estrada, a comparação com a run trouxe: arbustos na beira e 
 
 Diferenças que ainda se veem: a sombra da mata é mais clara que a real, a trilha é mais lisa e com borda mais marcada, faltam as pedras soltas e a terra revirada das curvas do descampado, e o tapete não tem manchas nem dobras. Carros e tendas do evento ficaram de fora.
 
+O que pesava era a quantidade de desenhos: cerca de 1.100 por quadro. Árvores, pedras, folhas e brita agora são um desenho por tipo (`src/cena/banco.ts`), o chão usa blocos de 32 m com menos detalhe a mais de 72 m, e a sombra só redesenha o que alcança o trecho. São cerca de 270 desenhos, e o tempo de processador caiu de 9,5 para 4 a 5 ms. O modo leve também perdeu folhagem de fundo e relevo das folhas, e teve a luz corrigida.
+
 ## O que foi testado
 
 Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
@@ -106,11 +108,11 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Mesas, devagar e rápido | o voo muda com a velocidade |
 | Duplo 1 e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
 | Corredor estreito | passou sem queda |
-| Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em 109 s, com 1 queda |
+| Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em cerca de 110 s, com 1 a 4 quedas conforme a rodada |
 | Descida completa na simulação de física | 103 s sem queda; a run leva cerca de 112 s |
-| Quadros por segundo, com outros programas ocupando a placa | **Não passou na jumpline e na mata.** Jumpline 64, mata 71, corredor 113, descampado 137; 99% dos quadros em até 20,9, 27,8, 14 e 13,9 ms (meta: 16,8 ms); nitidez automática em 0,55, 0,55, 0,55 e 0,84 |
-| Custo do quadro contra a versão anterior, alternando as duas | 8 pontos da pista: de 2,6 ms mais leve a 0,5 ms mais pesada |
-| Quadros por segundo, gráficos leves, na mesma condição | jumpline 63, mata 81, corredor 106, descampado 126; 99% dos quadros em até 27.8 ms |
+| Quadros por segundo, com outros programas ocupando a placa; entre parênteses, 99% dos quadros em até (meta: 16,8 ms) | jumpline 105 (14 ms); mata 91 (27,9 ms); corredor 131 (20,8 ms); descampado 113 (27,7 ms). **Não passou em: mata, corredor, descampado** |
+| Custo do quadro contra a versão anterior, alternando as duas em 8 pontos | normal: 0,5 a 3,3 ms mais leve; gráficos leves: 1,3 a 6,8 ms mais leve |
+| Quadros por segundo, gráficos leves, na mesma condição | jumpline 143 (7,1 ms); mata 128 (14 ms); corredor 140 (13,9 ms); descampado 144 (7,1 ms). Passou nos quatro |
 
 As teclas foram apertadas por um roteiro, não por uma pessoa. Os quadros por segundo valem só para esta máquina, cuja tela limita em 144. O som não foi avaliado de ouvido. Os registros estão em `testes/`.
 

@@ -28,7 +28,7 @@ export class Imagem {
   }
   /** borrao: 0 desliga; 1 equivale ao tempo entre dois quadros a 60 por segundo. */
   render(cena: THREE.Scene, cam: THREE.PerspectiveCamera, dt = 0, alvo = 1) {
-    const r = this.r; r.info.reset(); this.ex = this.ex && dt > 0 ? this.ex + (alvo - this.ex) * (1 - Math.exp(-dt * 1.6)) : alvo; if (this.leve) { r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.75 * this.ex; r.setRenderTarget(null); r.render(cena, cam); return; }
+    const r = this.r; r.info.reset(); this.ex = this.ex && dt > 0 ? this.ex + (alvo - this.ex) * (1 - Math.exp(-dt * 1.6)) : alvo; if (this.leve) { r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .92 * this.ex; r.setRenderTarget(null); r.render(cena, cam); return; }
     r.getDrawingBufferSize(this.tam); const { x, y } = this.tam; if (this.rt.width !== x || this.rt.height !== y) { this.rt.setSize(x, y); this.ao.setSize(x >> 1, y >> 1); }
     r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(this.rt); r.render(cena, cam);
     const a = (this.qa.material as THREE.ShaderMaterial).uniforms, f = (this.qf.material as THREE.ShaderMaterial).uniforms; a.ip.value.copy(cam.projectionMatrixInverse); a.p.value.copy(cam.projectionMatrix); a.tx.value.set(1 / x, 1 / y); r.setRenderTarget(this.ao); this.qa.render(r);
