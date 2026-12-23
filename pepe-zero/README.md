@@ -19,7 +19,9 @@ Abra http://127.0.0.1:5190. Depois da primeira vez, basta `npm run dev`.
 |---|---|
 | W | pedalar |
 | A, D | esterçar |
-| S ou espaço | frear |
+| S ou espaço | frear com os dois freios, dosado |
+| Q ou botão esquerdo do mouse | só o freio dianteiro |
+| E ou botão direito do mouse | só o freio traseiro |
 | R | recomeçar do gate |
 | T | voltar ao último ponto seguro |
 | Esc | pausar |

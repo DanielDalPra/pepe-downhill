@@ -76,10 +76,22 @@ O trackwalk mostra terra lavada, lonas nos apoios e fita de isolamento. Esses da
 
 - Nas curvas com apoio, a parede inclinada agora vira a bike para dentro mesmo sem esterçar: de 16° a 31° em 0,6 s nos 11 apoios com 1 m ou mais. No plano ela segue reto.
 - Em salto grande, A ou D abrem o whip, até cerca de 40° no teste. Ele volta antes do pouso e não aparece em pulo pequeno.
-- Na tela a bike deita até cerca de 60° na curva; antes parava em 31°.
 - A tremida na arrancada vinha do balanço da pedalada, que saltava enquanto a cadência mudava, e da física sem suavização entre quadros. O maior salto lateral da câmera caiu de 78 mm para cerca de 1 mm por quadro.
 - A suspensão usa até 18 dos 20 cm na primeira parte da pista, e o garfo e a traseira se mexem no modelo.
 - O teste de freio mudou: dentro dos apoios a volta sem freio também gira, então lá passou a valer a derrapagem. Fora deles os limites são os mesmos.
+
+## Freios separados e bike com peso
+
+Daniel achou a pilotagem boa, mas arcade. O que mudou:
+
+- Q (ou botão esquerdo) é o freio da frente, E (ou botão direito) é o de trás, S ou espaço usa os dois sem travar. As barras na tela mostram a pressão.
+- A 32 km/h, os dois param em 6,3 m, só a frente em 7,1 m e só a traseira em 16,9 m, com a roda travada.
+- Segurar a frente deitado derruba ("Perdeu a frente"). A traseira faz a bike atravessar sem cair.
+- A bike deita antes de virar e leva cerca de 0,27 s para trocar de lado. O máximo é 38°; antes era 48°.
+- Os pilotos simulados por teclado fazem 111 a 112 s; a run real tem 111,8 s. Antes faziam 102 a 104 s.
+- Os recordes recomeçaram, porque os tempos antigos não são comparáveis.
+
+Os valores buscam comportamento plausível e não foram medidos numa bike real.
 
 ## Largada, relógio e testes
 
@@ -101,7 +113,11 @@ A cor da terra, da grama e do tapete foi ajustada medindo quadros da run entre 9
 
 Da curva 1 até a estrada, a comparação com a run trouxe: arbustos na beira e folhagem entre os troncos, chão de folha seca, terra mais marrom na mata, brita e torrões no descampado, capim mais variado e morros com mata e pasto.
 
-Diferenças que ainda se veem: a sombra da mata é mais clara que a real, a trilha é mais lisa e com borda mais marcada, faltam as pedras soltas e a terra revirada das curvas do descampado, e o tapete não tem manchas nem dobras. Carros e tendas do evento ficaram de fora.
+O trabalho visual que o Codex fazia em paralelo entrou aqui: árvores, portal da mata, bordas da trilha, relevo do pano e duas texturas de chão (`compactada.webp` e `serrapilheira.webp`) geradas por IA na ferramenta de imagem dele.
+
+A luz agora segue uma tabela por trecho (`src/cena/luz.ts`), ajustada comparando o jogo com os quadros da run: cor da terra, sol que passa pelas copas, claridade da sombra, tom do verde e ar ao fundo. Também mudaram as lonas dos apoios, o tapete cinza, a serra e a terra dos barrancos, que esticava em listras.
+
+Diferenças que ainda se veem: as folhas são maiores e menos finas que as reais, a trilha é mais lisa, o descampado tem menos pedra solta e terra revirada, e a curva 1 e a mata aos 47 s têm frestas de céu onde a run mostra mata fechada. Carros e tendas do evento ficaram de fora.
 
 O que pesava era a quantidade de desenhos: cerca de 1.100 por quadro. Árvores, pedras, folhas e brita agora são um desenho por tipo (`src/cena/banco.ts`), o chão usa blocos de 32 m com menos detalhe a mais de 72 m, e a sombra só redesenha o que alcança o trecho. São cerca de 270 desenhos, e o tempo de processador caiu de 9,5 para 4 a 5 ms. O modo leve também perdeu folhagem de fundo e relevo das folhas, e teve a luz corrigida.
 
@@ -118,13 +134,13 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Mesas, devagar e rápido | o voo muda com a velocidade |
 | Duplo 1 e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
 | Corredor estreito | passou sem queda |
-| Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em cerca de 110 s, com 1 a 4 quedas conforme a rodada |
+| Descida completa por teclado, no navegador | até a estrada em cerca de 110 s, sem queda nas duas últimas rodadas |
 | Recepção dos saltos | a bike pousa na recepção e segue de pé em todos: mesas de 6 a 8 m/s, Duplo 1 de 10 a 11, Duplo 2 de 9 a 10, mesa isolada de 9 a 11, rampa cinza de 7 a 8 |
 | Freio nas curvas, giro a mais fora de apoio (90% dos pontos) | toque: 4° para dentro, 5° para fora (limite 10°); freada longa: 13° para dentro, 14° para fora (limite 25°) |
-| Descida completa na simulação de física | 103 s sem queda; a run leva cerca de 112 s |
-| Quadros por segundo, com outros programas ocupando a placa; entre parênteses, 99% dos quadros em até (meta: 16,8 ms) | jumpline 135 (14 ms); mata 94 (27,9 ms); corredor 127 (20,8 ms); descampado 137 (14 ms). **Não passou em: mata, corredor** |
+| Descida completa na simulação de física | 109 s sem queda; pilotos de teclado em 111 a 112 s, sem queda; a run leva cerca de 112 s |
+| Quadros por segundo; entre parênteses, 99% dos quadros em até (meta: 16,8 ms) | jumpline 143, mata 143, corredor 144, descampado 144 (7,1 ms nos quatro). Houve um engasgo isolado de 56 ms na jumpline e um de 90 ms na mata |
 | Custo do quadro contra a versão anterior, alternando as duas em 8 pontos | normal: 0,5 a 3,3 ms mais leve; gráficos leves: 1,3 a 6,8 ms mais leve |
-| Quadros por segundo, gráficos leves, na mesma condição | jumpline 143 (7,1 ms); mata 128 (14 ms); corredor 140 (13,9 ms); descampado 144 (7,1 ms). Passou nos quatro |
+| Quadros por segundo, gráficos leves, na mesma condição | 143 a 144 nos quatro (7,1 ms); um engasgo isolado de 83 ms na mata |
 
 As teclas foram apertadas por um roteiro, não por uma pessoa. Os quadros por segundo valem só para esta máquina, cuja tela limita em 144. O som não foi avaliado de ouvido. Os registros estão em `testes/`.
 
@@ -133,7 +149,6 @@ As teclas foram apertadas por um roteiro, não por uma pessoa. Os quadros por se
 - A 6 ou 7 m/s a bike cai no vão do Duplo 1 (e a 6 m/s no do Duplo 2) e para; é preciso usar T.
 - Virando para fora numa curva com apoio, o pior ponto escorrega 41° com freio e 32° sem. É raro (90% dos pontos ficam em até 16°) e não foi corrigido.
 - Na curva de 109 s ainda há um quadro com 37 mm de descida da cabeça.
-- Falta medir quadros por segundo depois da junção com a branch de gráficos.
 1. Daniel testar a nova bike e dizer o que ainda falta.
 2. Uma medida real para corrigir a escala. O comprimento da pista num registro de GPS basta.
 3. Assistir ao vídeo das obras inteiro e conferir a época.
