@@ -1,4 +1,4 @@
-ok    chega ao fim no teclado | 108.33 s, t 121.2
+ok    chega ao fim no teclado | 109.65 s, t 121.2
 info  volta limpa no teclado: sim | quedas 0, voltas com T 0
 ok    o jogo conta as mesmas quedas do roteiro | 0 e 0
 ok    recorde guardado neste modo
