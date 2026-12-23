@@ -116,6 +116,8 @@ export class Terreno {
           if (d < 0) f = o.h * Math.pow(Math.max(0, d + o.subida) / o.subida, 1.6);
           else if (d < o.vao) f = Math.max(mix(o.h, -o.fundo, suave(0, .55, d)), mix(-o.fundo, o.hRec, suave(o.vao - .7, o.vao, d)));
           else f = o.hRec * (1 - suave(0, 1, (d - o.vao) / o.descida));
+          // o vão fica só no miolo: nas laterais um ombro de terra liga os dois montes, e quem contorna ou sai torto rola por cima em vez de bater num degrau
+          if (d >= 0 && d < o.vao) f = mix(f, mix(o.h, o.hRec, d / o.vao), suave(o.larg / 2 - .4, o.larg / 2 - .05, ll));
           y += f * (1 - suave(o.larg / 2, o.larg / 2 + .7, ll)); break; }
         case 'apoio': {
           const rampa = Math.min(4, (p.b - p.a) / 2.5), f = suave(p.a, p.a + rampa, s) * (1 - suave(p.b - rampa, p.b, s)), e = l * o.lado, w2 = this.larg(s) / 2;

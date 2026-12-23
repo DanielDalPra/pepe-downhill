@@ -10,7 +10,7 @@ const  MOLA = 6200, PROGRESSO = 46000, AMORT = 540, BATENTE = 90000, INERCIA = 1
 export const LATERAL = 7.6;
 const ATRITO = 1.0, ATRITO_MATO = .74, ATRITO_TABUA = .95, FORCA_PEDAL = 460, POTENCIA = 1100;
 /** Força de cada freio com o manete no fundo, em newtons. Pneu travado segura só uma parte (DESLIZA) e quase nada de lado. */
-const FREIO_DIANTEIRO = 680, FREIO_TRASEIRO = 430, DESLIZA = .8;
+const FREIO_DIANTEIRO = 860, FREIO_TRASEIRO = 430, DESLIZA = .8;
 /** Altura do peso da bike com o piloto. É o braço que joga carga para a frente na freada e para trás na pedalada. */
 const ALTURA = .9, ESTERCO_MAX = .62;
 /** freio: os dois juntos, dosados pelo piloto, sem travar. dianteiro e traseiro: cada manete por conta do jogador. */
@@ -22,7 +22,7 @@ const roda = (): Roda => ({ contato: true, comp: 0, antes: 0, carga: 0, media: M
 
 export class Bike {
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; yaw = 0; wy = 0; pitch = 0; wp = 0; lean = 0; guidao = 0;
-  /** Giro da bike por baixo do piloto num salto grande, em radianos. A trajetória não muda. */ whip = 0; /** Quanto o apoio da curva inclina para dentro, de -1 a 1. */ apoiado = 0;
+  /** Giro da bike por baixo do piloto num salto grande, em radianos. A trajetória não muda. */ whip = 0; /** Quanto o apoio da curva inclina para dentro, de -1 a 1. */ apoiado = 0; /** RL: quanto a traseira está levantada na freada, em radianos. */ empina = 0;
   frente = roda(); tras = roda(); proj: Proj = { s: 0, l: 0, d: 0, i: 0 };
   noAr = 0; ultimoVoo = 0; impacto = 0; queda: Queda = ''; seguroS = 0; voos: { s: number; t: number; dist: number }[] = [];
   derrapa = 0; pedalando = 0; freando = 0; along = 0; /** Inclinação que o piloto dá à bike, sem contar a parede do apoio. */ tomba = 0; private vt = 0; private mao = 0; /** Quanto o piloto levou o peso para trás, em metros. */ corpo = 0; private escapa = 0; private fase = 0; private x0 = 0; private z0 = 0; private s0 = 0;
@@ -32,7 +32,7 @@ export class Bike {
     const f = ponto(s + MEIO, l), r = ponto(s - MEIO, l), hf = this.t.chao(f.x, f.z, projetar(f.x, f.z)), hr = this.t.chao(r.x, r.z, projetar(r.x, r.z));
     this.pitch = Math.atan2(hf - hr, ENTRE); this.y = (hf + hr) / 2 + CURSO - .05; const c = Math.cos(this.pitch);
     this.vx = Math.sin(p.h) * v * c; this.vz = -Math.cos(p.h) * v * c; this.vy = Math.sin(this.pitch) * v;
-    this.tomba = this.vt = this.mao = this.corpo = this.escapa = this.fase = this.ultimoVoo = this.pedalando = this.whip = this.apoiado = this.wy = this.wp = this.lean = this.guidao = this.noAr = this.impacto = this.derrapa = this.freando = this.along = 0; this.queda = ''; this.frente = roda(); this.tras = roda(); this.seguroS = s; this.voos = [];
+    this.tomba = this.vt = this.mao = this.corpo = this.escapa = this.fase = this.ultimoVoo = this.pedalando = this.whip = this.apoiado = this.empina = this.wy = this.wp = this.lean = this.guidao = this.noAr = this.impacto = this.derrapa = this.freando = this.along = 0; this.queda = ''; this.frente = roda(); this.tras = roda(); this.seguroS = s; this.voos = [];
   }
   get vel() { return Math.hypot(this.vx, this.vy, this.vz); }
   /** y é a altura do centro das rodas no solo + curso. */
@@ -72,6 +72,8 @@ export class Bike {
       if (k === -1 && c.pedal > 0) Ff += c.pedal * entre((.75 - Math.abs(this.lean)) / .2, 0, 1) /* deitado o pedal bate no chão */ * (1 - w.bloqueio) * (1 + .22 * Math.cos(this.fase * 2)) * Math.min(FORCA_PEDAL, POTENCIA / Math.max(1, vf)) * Math.max(0, Math.min(1, (15 - vf) / 3));
       // Freio: a força do manete contra o que sobra de aderência depois da curva. Dosado, o piloto alivia antes de travar. No manete solto a roda trava, e só volta a girar quando a pressão cai.
       const livre = Math.sqrt(Math.max(0, lim * lim - Fl * Fl)); /* manete progressivo: o começo do curso pega pouco */ let fb = w.pressao ** 1.5 * (k === 1 ? FREIO_DIANTEIRO : FREIO_TRASEIRO); if (!w.bruto) { /* deitado o piloto alivia; na frente, mais ainda se a traseira ficou leve, senão ela escapa */ const deita = Math.min(1, Math.abs(this.tomba) / .35); fb *= 1 - .38 * deita; if (k === 1) fb *= 1 - deita * (1 - entre((tr.media / (M * G) - .1) / .2, .2, 1)); fb = Math.min(fb, .8 * Math.max(.3 * lim, livre)); }
+      // RL: com a traseira no alto o piloto alivia o manete para segurar o ponto de equilíbrio
+      if (k === 1 && w.bruto) { fb *= 1 - .42 * Math.min(1, Math.abs(this.tomba) / .3); if (!tr.contato) fb *= 1 - suave(.3, .62, this.empina); }
       const trava = w.bruto && v > 1 && fb > livre * (w.bloqueio > .5 ? .8 : 1) ? 1 : 0; w.bloqueio += (trava - w.bloqueio) * Math.min(1, DT * (trava ? 14 : 16));
       Ff -= Math.sign(vf) * Math.min(fb, Math.abs(vf) * M * 60);
       // a curva tem prioridade: freio e pedal usam o que sobra, sem tirar a direção
@@ -87,14 +89,14 @@ export class Bike {
     // piloto: no chão acompanha as rodas, no ar alinha devagar a bike à trajetória
     if (contatos) {
       // Freando, a carga vai para a frente e a traseira fica leve; o piloto compensa levando o corpo para trás, mais ainda na descida.
-      const alvoP = Math.atan2(fr.chao - tr.chao, ENTRE * Math.max(.4, cp)); this.corpo += (entre(.03 + .13 * this.freando - .11 * c.pedal + .3 * Math.max(0, -alvoP - .08), -.1, .24) - this.corpo) * Math.min(1, DT * 6);
-      tp += longo * ALTURA + peso * this.corpo - this.wp * 150; if (contatos === 1) tp += (alvoP - this.pitch) * 520 * (fr.contato && fr.pressao > .3 ? .35 : 1); if (!tr.contato && fr.bruto && fr.pressao > .5 && this.pitch - rampa < -.8) this.queda = 'tombo';
+      const alvoP = Math.atan2(fr.chao - tr.chao, ENTRE * Math.max(.4, cp)); this.corpo += (entre(.03 + .13 * (fr.bruto && !tr.bruto && Math.abs(this.tomba) < .3 ? -.4 * fr.pressao : this.freando) - .11 * c.pedal + .3 * Math.max(0, -alvoP - .08), -.1, .24) - this.corpo) * Math.min(1, DT * 6);
+      tp += longo * ALTURA + peso * this.corpo - this.wp * 150; this.empina = tr.contato || !fr.contato ? 0 : Math.max(0, alvoP - this.pitch); if (contatos === 1) tp += (alvoP - this.pitch) * 520 * (fr.contato && fr.pressao > .3 ? .35 : 1); if (!tr.contato && fr.bruto && fr.pressao > .5 && this.pitch - rampa < -.8) this.queda = 'tombo';
     }
     else { const traj = Math.atan2(this.vy, Math.max(v, 1)); tp += (Math.max(-.6, Math.min(.5, traj)) - this.pitch) * 75 - this.wp * 34; }
     // O piloto cuida do rumo: a direção pede um giro e o corpo realinha a bike quando ela sai de lado. Freio e pedrinha não torcem a bike.
     const solta = tr.contato ? tr.bloqueio * Math.min(1, v / 4) : 0, alinhar = Math.sign(beta) * Math.max(0, Math.abs(beta) - .03) * (contatos ? 5 * (1 - .85 * solta) : 2.5);
     // Roda de trás travada: a traseira abre para fora e a bike aponta para dentro; reto, só rebola um pouco. Roda da frente travada: o guidão perde efeito.
-    const giro = contatos ? frente * Math.tan(esterco) / ENTRE * (1 - .85 * fr.bloqueio) + solta * (Math.tan(this.tomba) * 1.6 * Math.max(0, 1 - Math.abs(beta) / .6) + .14 * Math.sin(this.proj.s * 2.3)) : c.direcao * .3;
+    const giro = contatos ? frente * Math.tan(esterco) / ENTRE * (1 - .85 * fr.bloqueio) + solta * (Math.tan(this.tomba) * 1.6 * Math.max(0, 1 - Math.abs(beta) / .6) + .14 * Math.sin(this.proj.s * 2.3)) /* no RL a tecla joga a traseira para o lado */ + c.direcao * 1.5 * suave(.12, .4, this.empina) : c.direcao * .3;
     // Curva com apoio: a parede escora. A bike encaixa nela e faz a curva junto; rápido ela sobe, devagar ela desce, e a tecla escolhe a altura da linha em vez de virar solta.
     // Isto só decide para onde a bike aponta: quem faz a curva é a força da parede e do pneu, com o limite de sempre. Fora dos apoios nada muda.
     const banco = contatos && lp && Math.sign(inclina) === -lp ? Math.max(-1, Math.min(1, inclina)) : 0; this.apoiado += (banco - this.apoiado) * Math.min(1, DT * (Math.abs(banco) < Math.abs(this.apoiado) ? 2.5 : 10));
@@ -142,8 +144,11 @@ export class Bike {
     let alvo = entre((pede - parede - .2) * .22, -.09, .1) + (t > 0 ? .13 : .17) * t;
     // perto da borda o piloto segura a linha; rápido demais para a altura da parede, ela não segura
     alvo -= .3 * suave(.5, .95, u) * (1 - suave(1.7, 2.6, pede));
-    const w = -lado * v * Math.cos(psi) * raio + lado * entre((alvo - psi) * 4.2, -2.6, 2.6);
-    return a * (w - giro);
+    const w = -lado * v * Math.cos(psi) * raio + lado * entre((alvo - psi) * 4.2, -2.6, 2.6), dentro = -lado * a * (w - giro);
+    // A parede só empurra para dentro, e só com a força que a inclinação dela dá. Para fora ela não puxa: a tecla para dentro solta a bike, e a tecla para fora sobe e pode passar por cima.
+    // No alto ela é mais em pé e escora mais.
+    const forca = G * parede * 2 * (1 + .7 * suave(.45, .95, u)) * (1 + .6 * Math.max(0, -t)) / Math.max(v, 3) + .25 + 1.6 * suave(.1, .45, psi) * suave(.04, .2, parede) /* apontada contra a parede, ela vira a bike */;
+    return -lado * entre(dentro * (1 - .45 * Math.max(0, t)), -.7 * (1 - Math.min(1, Math.max(0, -t) * 1.6)), forca);
   }
   /** Whip: só abre em voo longo, segue a tecla e volta sozinho antes de tocar o chão. */
   private voa(c: Comando, contatos: number, v: number) {
