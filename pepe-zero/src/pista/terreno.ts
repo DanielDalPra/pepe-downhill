@@ -212,7 +212,8 @@ export class Terreno {
     else { gx = (this.chao(x + e, z) - this.chao(x - e, z)) / (2 * e); gz = (this.chao(x, z + e) - this.chao(x, z - e)) / (2 * e); const m = Math.hypot(gx, gz); if (m > 1.3) { gx *= 1.3 / m; gz *= 1.3 / m; } }
     const k = 1 / Math.hypot(gx, 1, gz); return [-gx * k, k, -gz * k];
   }
-  troncosPerto(x: number, z: number) { const o: Tronco[] = [], a = Math.floor(x / 4), b = Math.floor(z / 4); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const g = this.troncoBloco.get(this.k(a + i, b + j)); if (g) o.push(...g); } return o; }
+  /** Obstáculos que andam, como boi. */ soltos: Tronco[] = [];
+  troncosPerto(x: number, z: number) { const o: Tronco[] = this.soltos.filter(q => Math.abs(q.x - x) < 6 && Math.abs(q.z - z) < 6), a = Math.floor(x / 4), b = Math.floor(z / 4); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const g = this.troncoBloco.get(this.k(a + i, b + j)); if (g) o.push(...g); } return o; }
   /** 1 no leito de terra, 0 na relva. */
   terra(x: number, z: number): [number, number] {
     const p = projetar(x, z); if (!p || p.d > 9) return [0, 0]; const w = this.larg(p.s) / 2, n = ruido(x * 1.1, z * 1.1) * .28 + ruido(x * 3.1, z * 3.1) * .12;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Quadro } from '../jogo/fita';
 import type { Pintura } from './pintura';
-import type { Acervo, Osso, Pecas } from './acervo';
+import { osso, type Acervo, type Osso, type Pecas } from './acervo';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
 const roupa = () => { const m = (color: number, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness }); return { calca: m(0x33363c, .97), camisa: m(0x303339, .93), manga: m(0x303339, .93), branca: m(0xd2d0cb, .9), faixa: m(0xc8281e, .85), colete: m(0x202226, .6), traco: m(0xb9b6aa, .7), correia: m(0x1a1b1d, .8), gola: m(0x1f2023, .95), casco: m(0x17181c, .22, .1), casco2: m(0xc9c7bf, .25), detalhe: m(0xd8481a, .3), forro: m(0x0c0c0d, 1), oculos: m(0x18191b, .5), lente: m(0xc8501a, .08, .55), tenis: m(0x4a3726, .92), sola: m(0x2a211a, .95), cadarco: m(0xb8b2a4, .9), luva: m(0x17181b, .92), mochila: m(0x23262e, .9) }; };
 type Roupa = keyof ReturnType<typeof roupa>;
@@ -31,7 +31,7 @@ export class Piloto {
   /** Em primeira pessoa o tronco e a cabeça só fazem sombra. */
   porFora(v: boolean) { for (const o of this.dentro) { const m = o.material as THREE.Material; m.colorWrite = m.depthWrite = v; } }
   *mats() { yield* Object.values(this.mt); }
-  private base(m: THREE.Matrix4, a: THREE.Vector3, b: THREE.Vector3, lado: THREE.Vector3, esc = 1) { const y = b.clone().sub(a).normalize(), z = lado.clone().addScaledVector(y, -lado.dot(y)); if (z.lengthSq() < 1e-6) z.copy(Math.abs(y.x) < .9 ? X : Z).addScaledVector(y, -(Math.abs(y.x) < .9 ? y.x : y.z)); z.normalize(); const x = y.clone().cross(z); m.makeBasis(x, y.multiplyScalar(esc), z).setPosition(a); return m; }
+  private base = osso;
   /** Põe a malha nas juntas. Serve para quem pilota, para quem cai e para quem está em pé. */
   desenhar(j: Juntas) {
     const O = this.ossos, meio = j.bacia, topo = j.peito, cima = j.ombro[0].clone().add(j.ombro[1]).multiplyScalar(.5), larg = j.ombro[1].clone().sub(j.ombro[0]), fp = larg.clone().cross(cima.clone().sub(topo)).negate(); if (fp.lengthSq() < 1e-8) fp.copy(j.frente);

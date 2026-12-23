@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+/** Matriz de um osso posto entre dois pontos, com o eixo Z virado para o lado indicado. */
+export function osso(m: THREE.Matrix4, a: THREE.Vector3, b: THREE.Vector3, lado: THREE.Vector3, esc = 1) { const y = b.clone().sub(a).normalize(), z = lado.clone().addScaledVector(y, -lado.dot(y)); if (z.lengthSq() < 1e-6) z.set(+(Math.abs(y.x) < .9), 0, +(Math.abs(y.x) >= .9)).addScaledVector(y, -(Math.abs(y.x) < .9 ? y.x : y.z)); z.normalize(); const x = y.clone().cross(z); return m.makeBasis(x, y.multiplyScalar(esc), z).setPosition(a); }
 /** Peças das bikes modeladas no Blender (ferramentas/bikes). Cada modelo vem em um arquivo e só desce quando alguém o usa. */
 export interface Dados { pivo: [number, number]; link: [number, number]; H: [number, number]; alto: [number, number]; braco: [number, number]; apoio: [number, number]; L: number; RF: number; RT: number; adesivo?: number[]; pintura?: ['quadro' | 'segunda', [number, number][]][] }
 interface Trecho { v: number; i: number; min: number[]; ext: number[]; p: number; n: number; f: number; g: 2 | 4; w?: number }

@@ -127,6 +127,9 @@ export class Bike3D {
   opacidade(v: boolean, f: number) { this.raiz.visible = v && f > .03; if (this.raiz.visible && this.vulto) for (const m of this.todos()) m.opacity = .42 * f; }
   /** De fora o piloto aparece inteiro; em primeira pessoa o tronco e o capacete só fazem sombra. */
   verDeFora(v: boolean) { this.c.fora = v; this.c.porFora(v); }
+  /** Uma mão larga o guidão e segura alguma coisa ao lado, com a palma para cima. */
+  segura(i: 0 | 1, p: THREE.Vector3) { const m = this.c.mao[i]; this.raiz.add(m); m.position.copy(p); m.rotation.set(0, i ? -Math.PI / 2 : Math.PI / 2, 0); m.rotateZ(Math.PI); }
+  solta(i: 0 | 1) { const m = this.c.mao[i], s = i ? 1 : -1; this.maos.add(m); m.position.copy(punho(s)); m.rotation.set(-.3, -s * .185, 0); }
   /** No menu a bike fica parada no cavalete, sem piloto. */
   vitrine(v: boolean) { this.piloto.visible = this.maos.visible = !v; this.cavalete.visible = v; }
   /** Na queda o piloto larga a bike: braços, mãos e pernas saem de cena. */

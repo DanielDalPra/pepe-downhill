@@ -40,6 +40,8 @@ export class Particulas {
   private solta(k: Tipo, x: number, y: number, z: number, vx: number, vy: number, vz: number, dur: number, tam: number, cor: number[]) {
     const i = this.i = (this.i + 1) % N, r = () => .8 + this.rnd() * .4, b = r(); this.a.position.setXYZ(i, x, y, z); this.a.vel.setXYZ(i, vx, vy, vz); this.a.vida.setXYZW(i, this.t - this.rnd() * .008, dur * r(), tam * r(), k); this.a.cor.setXYZ(i, cor[0] * b, cor[1] * b, cor[2] * b); this.novo = true;
   }
+  /** Poeira levantada por outra coisa que não a bike, como casco de boi. */
+  nuvem(x: number, y: number, z: number, n: number, forca = 1) { const c = [.4, .22, .15]; for (let i = 0; i < n; i++) { const a = this.rnd() * 6.28, r = this.rnd(), v = (.4 + r) * forca; if (this.chuva) this.solta(1, x, y + .04, z, Math.cos(a) * v, 1 + r * 1.5, Math.sin(a) * v, .8, .012 + .02 * r, [.13, .06, .035]); else this.solta(0, x + Math.cos(a) * .2, y + .08, z + Math.sin(a) * .2, Math.cos(a) * v, .3 + r * .6, Math.sin(a) * v, 1.6 + r, .4 * forca, c); } }
   /** dt em segundos de jogo; parado não nasce nada. */
   atualizar(b: Quadro, dt: number, altura: number) {
     this.m.uniforms.alt.value = altura; if (dt <= 0) return; this.t += dt; this.m.uniforms.t.value = this.t;

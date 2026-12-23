@@ -10,6 +10,7 @@ import { carregarArte } from '../cena/arte';
 import { Imagem } from '../cena/imagem';
 import { Particulas } from '../cena/particulas';
 import { Som } from './som';
+import { Boiada, ONDE } from '../cena/boiada';
 import { Volta } from './volta';
 import { Chuva } from '../cena/chuva';
 import { pocaEm, pocas } from '../pista/molhado';
@@ -23,7 +24,7 @@ const url = new URLSearchParams(location.search), captura = url.has('captura');
 /** Tela de toque: botões na tela, pedalada automática e gráficos leves até a pessoa escolher outra coisa. */
 const toque = url.has('toque') || matchMedia('(hover: none) and (pointer: coarse)').matches;
 const ler = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') as T; } catch { return d; } }, gravar = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navegação privada */ } };
-const padrao = { assistido: false, estavel: true, mudo: false, musica: true, leve: toque, gopro: true, fantasma: true, chuva: false, tarde: false, piazada: false, nome: '', bike: 'stinky', modelo: 'stinky' as Modelo, cores: { quadro: '#2f6fb5', garfo: '#17181a', camisa: '#a8321f' } }, op = { ...padrao, ...ler<Partial<typeof padrao>>('pepe-zero.opcoes', {}) }, leve = url.has('leve') || (!url.has('alto') && !!op.leve);
+const padrao = { assistido: false, estavel: true, mudo: false, musica: true, leve: toque, gopro: true, fantasma: true, chuva: false, tarde: false, piazada: false, bois: 0, nome: '', bike: 'stinky', modelo: 'stinky' as Modelo, cores: { quadro: '#2f6fb5', garfo: '#17181a', camisa: '#a8321f' } }, op = { ...padrao, ...ler<Partial<typeof padrao>>('pepe-zero.opcoes', {}) }, leve = url.has('leve') || (!url.has('alto') && !!op.leve);
 type Estado = 'menu' | 'corrida' | 'pausa' | 'inspecao' | 'fim' | 'replay';
 interface Recorde { total: number; parciais: number[] }
 
@@ -47,16 +48,32 @@ const teclas = new Set<string>();
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0').replace('.', ',')}`;
 const chaveRec = () => `pepe-zero.recorde.${modoAtual()}.${VERSAO}`;
 const recorde = () => ler<Recorde | null>(chaveRec(), null);
-const mostraRec = () => { mostraPlacar(); const r = recorde(); $('recorde').textContent = r ? `Recorde neste modo: ${fmt(r.total)}` : 'Sem recorde neste modo ainda.'; };
+const mostraRec = () => { mostraPlacar(); const r = recorde(); $('recorde').textContent = r ? `Recorde neste modo: ${fmt(r.total)}` : 'Sem recorde neste modo ainda.'; if (op.bois) $('recorde').textContent += `\nBrigas de boi apartadas pelo Maurício: ${op.bois}`; };
 /** Tempo na tela: o do menu, ou o da run que está passando no replay. */
 let chove = false, montado = '', trovao = 9, clarao = -1;
 function ajustaTempo(c = op.chuva, t = op.tarde) { const k = `${+c}${+t}`; if (k === montado) return; montado = k; chove = c; mundo.tempoDe(c, t); chuva.malha.visible = c; particulas.chuva = +c; imagem.molhada = +c; if (!c) { imagem.barro = 0; mundo.raio = 0; } }
 /** Relâmpago de vez em quando, um clarão só e brando, com o trovão atrasado pela distância. */
 function tempoFeio(dt: number) { if (!chove || dt <= 0) return; if ((trovao -= dt) < 0) { trovao = 16 + Math.random() * 26; mundo.raio = .55; clarao = .8 + Math.random() * 2.2; } mundo.raio *= Math.exp(-dt * 5); if (clarao > 0 && (clarao -= dt) <= 0) som.evento({ tipo: 'trovao', forca: .5 + Math.random() * .4, lado: Math.random() * 2 - 1 }); }
+/** Evento raro: uma em cada doze descidas, depois da primeira completa, e nunca duas seguidas. ?boi chama sempre. */
+let boiada: Boiada | null = null, temBoi = false, chamou = -1, faseBoi = 0, mugido = 0, montandoBoi: Promise<void> | null = null;
+const montaBoi = () => montandoBoi ??= (async () => { const a = new Acervo(`${pasta}boi/`, 'boi', []); await Promise.all([a.abrir(['boi']), acervoLeve.trazer('stumpjumper-st')]); boiada = new Boiada(terreno, a, acervoLeve, genteLeve); mundo.cena.add(boiada.grupo); boiada.mostrar(); boiada.tc = 5; boiada.atualizar(0, 0, 720); rend.compile(mundo.cena, cam); boiada.esconder(); })().catch(() => { montandoBoi = null; });
+function sorteiaBoi() { temBoi = url.has('boi') || (!temBoi && placar.lista(modoAtual()).length > 0 && Math.random() < 1 / 12); if (temBoi) void montaBoi(); }
+/** Som que vem de um lugar da pista: mais longe, mais baixo, e do lado certo. */
+function somEm(tipo: 'boi' | 'sino', x: number, z: number, forca = 1, tom = 1) { const dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, -dz) + cam.rotation.y; som.evento({ tipo, forca: forca * Math.min(1, 9 / (d + 5)), lado: Math.sin(a) * Math.min(1, d / 4), tom }); }
+function cuidaBoi(dt: number, agora: number) {
+  if (!boiada?.ativa) return; const b = boiada, c = b.centro, alt = rend.domElement.height;
+  if (replay) { b.tc = replay.boi! < 0 ? -1 : replay.t - replay.boi!; b.atualizar(agora, dt, alt, particulas); return; }
+  if (estado !== 'corrida' && estado !== 'pausa') return; const f = bike.proj.s - ONDE, d = Math.hypot(bike.x - c.x, bike.z - c.z); if (estado === 'pausa') dt = 0;
+  if (faseBoi === 0 && f > -52) { faseBoi = 1; aviso('Boi na pista!'); somEm('boi', c.x, c.z, 1.6); mugido = 2; }
+  if (chamou < 0 && f > -16 && dt) { chamou = crono; b.lado = f > -4.4 ? 1 : -1; faseBoi = 2; aviso('Calma, lá vem o Maurício com o café'); somEm('sino', c.x + 6, c.z); }
+  if (chamou >= 0) b.tc = crono - chamou; if (faseBoi === 2 && b.tc > 4.2) { faseBoi = 3; aviso('Café na bandeja, acabou a briga'); somEm('boi', c.x, c.z, .7, 1.25); } if (faseBoi === 3 && b.livre) { faseBoi = 4; aviso('Pista liberada, pode descer!'); op.bois++; guardaOp(); } if (faseBoi === 4 && b.tc > 16.5) { faseBoi = 5; aviso(''); }
+  if (dt && d < 90 && (mugido -= dt) < 0) { mugido = faseBoi < 3 ? 1.8 + Math.random() * 2.6 : 6 + Math.random() * 8; somEm(Math.random() < .3 ? 'sino' : 'boi', c.x + Math.random() * 3 - 1.5, c.z, faseBoi < 3 ? 1 : .5, .85 + Math.random() * .4); }
+  b.atualizar(agora, dt, alt, d < 80 ? particulas : undefined);
+}
 const aviso = (s: string) => { $('aviso').textContent = s; };
 function mudar(e: Estado) { estado = e; if (e !== 'fim' && e !== 'replay') fechaReplay(); ajustaTempo(replay ? replay.chuva : op.chuva, replay ? replay.tarde : op.tarde); if (e === 'menu') { modelo.pintar(minhaPintura()); modelo.sujar(0, 0); } $('menu').hidden = !(e === 'menu' || e === 'pausa'); $('fim').hidden = !(e === 'fim' || e === 'replay'); $('hud').hidden = !(e === 'corrida' || e === 'fim' || e === 'replay'); $('legenda').hidden = e !== 'inspecao'; $('continuar').hidden = e !== 'pausa'; $('toque').hidden = !toque || e !== 'corrida'; modelo.raiz.visible = e !== 'inspecao' && !captura; som.silenciar(); som.musica(e === 'menu' && op.musica ? .5 : 0); if (e === 'pausa') $('estado').textContent = `Pausado em ${fmt(crono)}`; mostraRec(); direcao = 0; teclas.clear(); (document.activeElement as HTMLElement)?.blur(); }
 /** Nada da volta anterior passa para a nova: queda em curso, aviso, câmera, pedalada e tempo do último quadro começam do zero. */
-function largar(s = -4.3, v = 0, l = 0) { particulas.limpar(); bike.chuva = +op.chuva; imagem.barro = 0; bike.por(s, v, l); guarda(); crono = quedaT = preso = batida = golpe = direcao = camLean = olhar = fase = balanco = ultimo = 0; minhas = []; prox = 0; quedas = 0; largou = false; volta.limpar(); treino = s > 0; modelo.pintar(minhaPintura()); gravador.comecar(); chamaFantasma(); while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino || toque ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); som.evento({ tipo: 'acorde', forca: .7 }); }
+function largar(s = -4.3, v = 0, l = 0) { particulas.limpar(); bike.chuva = +op.chuva; imagem.barro = 0; bike.por(s, v, l); guarda(); crono = quedaT = preso = batida = golpe = direcao = camLean = olhar = fase = balanco = ultimo = 0; minhas = []; prox = 0; quedas = 0; largou = false; chamou = -1; faseBoi = 0; if (temBoi && boiada && s < ONDE - 40) boiada.mostrar(); else boiada?.esconder(); volta.limpar(); treino = s > 0; modelo.pintar(minhaPintura()); gravador.comecar(); chamaFantasma(); while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino || toque ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); som.evento({ tipo: 'acorde', forca: .7 }); }
 function inspecionar(s: number) { inspS = Math.max(-5, Math.min(sDeT(122), s)); cima = false; mudar('inspecao'); }
 setores.forEach(o => { const b = document.createElement('button'); b.textContent = `${o.n}. ${o.nome}`; b.onclick = () => inspecionar(sDeT(o.t)); $('setores').append(b); });
 /** ?setor=7 vem do mapa do site: larga uns metros antes do trecho, em treino. */
@@ -103,7 +120,7 @@ function corrida(real: number) {
   while (acum >= DT) { acum -= DT; const ar = bike.noAr; guarda(); bike.passo(comando(DT)); if (ar > .15 && !bike.noAr) { golpe = Math.min(.12, bike.impacto * .02); }
     if (!largou && bike.proj.s > -3.2) { largou = true; aviso(''); } if (largou) { gravador.anotar(crono, bike); crono += DT; }
     if (largou) { const antes = preso; preso = bike.vel < .5 && pedala() ? preso + DT : 0; if (preso > 1.5 && antes <= 1.5) aviso(toque ? 'Travou? Toque em Voltar' : 'Travou? T volta ao último ponto seguro'); if (!preso && antes > 1.5) aviso(''); }
-    if (bike.queda) { quedaT = 1; som.evento({ tipo: 'tombo', forca: Math.min(1, .45 + bike.vel * .06) }); aviso(NOMES[bike.queda]); break; }
+    if (bike.queda) { quedaT = 1; const noBoi = boiada?.ativa && bike.queda === 'tronco' && Math.abs(bike.proj.s - ONDE) < 6; if (noBoi) somEm('boi', bike.x, bike.z, 1.5); som.evento({ tipo: 'tombo', forca: Math.min(1, .45 + bike.vel * .06) }); aviso(noBoi ? 'Deu de cara com o boi' : NOMES[bike.queda]); break; }
     if (prox < parciais.length && bike.proj.s >= sDeT(parciais[prox])) { minhas.push(crono); const r = recorde(); if (!treino) { const d = r ? crono - r.parciais[prox] : NaN; $('parcial').textContent = `Parcial ${prox + 1}  ${fmt(crono)}${Number.isFinite(d) ? `  ${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(2).replace('.', ',')}` : ''}`; } prox++; }
     if (bike.proj.s >= sDeT(tChegada)) { chegou(); break; } }
   if (!corria && largou) crono += perdido;
@@ -141,7 +158,7 @@ function correFantasma(dt: number) {
 
 // ---------- replay
 const CAMERAS = ['paparazzi', 'atrás', 'capacete'] as const;
-let replay: { run: { nome: string; total: number; bike: Pintura }; fita: Fita; pap: Paparazzi; t: number; ritmo: number; pausa: boolean; espera: number; voos: [number, number][]; filma?: Filma; chuva: boolean; tarde: boolean } | null = null, qualCamera = 0, corteCam = false;
+let replay: { run: { nome: string; total: number; bike: Pintura }; fita: Fita; pap: Paparazzi; t: number; ritmo: number; pausa: boolean; espera: number; voos: [number, number][]; filma?: Filma; chuva: boolean; tarde: boolean; /** Instante em que o Maurício foi chamado, se houve boi. */ boi?: number } | null = null, qualCamera = 0, corteCam = false;
 const perto = new Perseguicao(terreno), deFora = () => !!replay && CAMERAS[qualCamera] !== 'capacete';
 /** De fora não existe lente de capacete nem borrão de cabeça girando. */
 function ajustaImagem() { imagem.lente = (op.gopro && !captura || url.has('gopro')) && !deFora(); imagem.semBorrao = deFora(); }
@@ -149,9 +166,9 @@ function montaCamera() { if (!replay) return; const c = CAMERAS[qualCamera], r =
 function trocaCamera() { qualCamera = (qualCamera + 1) % CAMERAS.length; montaCamera(); }
 function pausaReplay() { if (replay) { replay.pausa = !replay.pausa; $('fim-pausa').textContent = replay.pausa ? 'Continuar' : 'Pausar'; } }
 function pula(s: number) { if (!replay) return; replay.t = Math.max(0, Math.min(replay.fita.dura, replay.t + s)); replay.espera = 0; particulas.limpar(); perto.soltar(); corteCam = true; }
-function abreReplay(run: { nome: string; total: number; bike: Pintura; modo?: Modo }, d: Float32Array, e: 'fim' | 'replay') {
+function abreReplay(run: { nome: string; total: number; bike: Pintura; modo?: Modo; boi?: number }, d: Float32Array, e: 'fim' | 'replay') {
   const fita = new Fita(d), voos: [number, number][] = []; for (let i = 0, a = -1; i < fita.n; i++) { if (fita.noAr(i) > 0) { if (a < 0) a = i; } else { if (a >= 0 && i - a > 14) voos.push([a / 30 + .06, i / 30 + .12]); a = -1; } } voos.sort((a, b) => b[1] - b[0] - a[1] + a[0]); // câmera lenta nos quatro maiores voos
-  fechaReplay(); replay = { run, fita, pap: new Paparazzi(terreno, fita, (x, y, z) => mundo.tapado(x, y, z)), t: 0, ritmo: 1, pausa: false, espera: 0, voos: voos.slice(0, 4), chuva: 'modo' in run && String(run.modo).endsWith('chuva'), tarde: op.tarde }; som.iniciar(); particulas.limpar(); vulto.opacidade(false, 0); modelo.vitrine(false); mudar(e); modelo.pintar(run.bike); $('fim-pausa').textContent = 'Pausar'; $('fim-pausa').hidden = $('fim-camera').hidden = false; montaCamera();
+  fechaReplay(); replay = { run, fita, pap: new Paparazzi(terreno, fita, (x, y, z) => mundo.tapado(x, y, z)), t: 0, ritmo: 1, pausa: false, espera: 0, voos: voos.slice(0, 4), chuva: 'modo' in run && String(run.modo).endsWith('chuva'), tarde: op.tarde, boi: run.boi }; if (run.boi === undefined) boiada?.esconder(); else boiada?.mostrar(); som.iniciar(); particulas.limpar(); vulto.opacidade(false, 0); modelo.vitrine(false); mudar(e); modelo.pintar(run.bike); $('fim-pausa').textContent = 'Pausar'; $('fim-pausa').hidden = $('fim-camera').hidden = false; montaCamera();
   if (e === 'replay') { $('fim-titulo').textContent = fmt(run.total); $('fim-texto').textContent = `Replay de ${run.nome || 'Sem nome'}`; $('fim-quem').hidden = true; } document.body.classList.add('no-replay'); aviso(''); $('diferenca').textContent = $('parcial').textContent = '';
 }
 function fechaReplay() { if (!replay) return; replay = null; document.body.classList.remove('no-replay'); cam.fov = 80; cam.updateProjectionMatrix(); particulas.limpar(); modelo.verDeFora(false); ajustaImagem(); }
@@ -164,10 +181,10 @@ addEventListener('pointerdown', () => som.iniciar()); addEventListener('keydown'
 document.addEventListener('click', e => { if ((e.target as HTMLElement).closest('button, label, select')) som.evento({ tipo: 'clique' }); });
 /** Fim da descida: guarda no placar o que vale e passa a run na tela. */
 function chegou() {
-  const r = recorde(), novo = !treino && (!r || crono < r.total), fita = gravador.fechar(crono), bikeDele = { ...minhaPintura() }; if (novo) gravar(chaveRec(), { total: crono, parciais: minhas }); let lugar = 0; ultima = null;
-  if (!treino) { ultima = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, versao: VERSAO, modo: modoAtual(), nome: op.nome, total: crono, parciais: [...minhas], quedas, data: Date.now(), bike: bikeDele, fita }; lugar = placar.guardar(ultima); if (!lugar) ultima = null; }
-  const q = quedas === 1 ? '1 queda' : quedas ? `${quedas} quedas` : 'sem quedas', texto = treino ? 'Treino, não vale placar.' : `${novo ? 'Recorde! ' : ''}${lugar ? `${lugar}º no placar, ${q}.` : `Fora dos dez primeiros, ${q}.`}`; mudar('fim'); if (fita) abreReplay({ nome: op.nome, total: crono, bike: bikeDele, modo: modoAtual() }, fita, 'fim'); else $('fim-pausa').hidden = $('fim-camera').hidden = true;
-  $('estado').textContent = `${fmt(crono)}. ${texto}`; $('fim-titulo').textContent = fmt(crono); $('fim-texto').textContent = texto; $('fim-quem').hidden = !lugar; marca('fim-nome').value = op.nome; aviso(''); som.evento({ tipo: 'festa', forca: novo ? 1 : .6 });
+  const boi = !!boiada?.ativa, r = recorde(), novo = !treino && !boi && (!r || crono < r.total), fita = gravador.fechar(crono), bikeDele = { ...minhaPintura() }; if (novo) gravar(chaveRec(), { total: crono, parciais: minhas }); let lugar = 0; ultima = null;
+  if (!treino && !boi) { ultima = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, versao: VERSAO, modo: modoAtual(), nome: op.nome, total: crono, parciais: [...minhas], quedas, data: Date.now(), bike: bikeDele, fita }; lugar = placar.guardar(ultima); if (!lugar) ultima = null; }
+  const q = quedas === 1 ? '1 queda' : quedas ? `${quedas} quedas` : 'sem quedas', texto = boi ? 'Descida do boi. Não vale placar, vale café.' : treino ? 'Treino, não vale placar.' : `${novo ? 'Recorde! ' : ''}${lugar ? `${lugar}º no placar, ${q}.` : `Fora dos dez primeiros, ${q}.`}`; mudar('fim'); if (fita) abreReplay({ nome: op.nome, total: crono, bike: bikeDele, modo: modoAtual(), boi: boi ? chamou : undefined }, fita, 'fim'); else $('fim-pausa').hidden = $('fim-camera').hidden = true;
+  $('estado').textContent = `${fmt(crono)}. ${texto}`; $('fim-titulo').textContent = fmt(crono); $('fim-texto').textContent = texto; $('fim-quem').hidden = !lugar; marca('fim-nome').value = op.nome; aviso(''); som.evento({ tipo: 'festa', forca: novo ? 1 : .6 }); sorteiaBoi();
 }
 $('fim-descer').onclick = () => comecar(); $('fim-camera').onclick = trocaCamera; $('fim-pausa').onclick = pausaReplay; $('fim-menu').onclick = () => { mudar('menu'); $('estado').textContent = 'Pronto.'; };
 function camera(dt: number) {
@@ -202,14 +219,14 @@ const quadros: number[] = []; let escala = 1, soma = 0, conta = 0, folga = 0, su
 /** Se a placa não segura uns 85 quadros por segundo, baixa a nitidez aos poucos. Com folga por uns 3 segundos ela volta, no máximo quatro vezes, para não ficar oscilando. */
 function ajustaNitidez(ms: number) { if (estado !== 'corrida' || ms > 90) return; soma += ms; if (++conta < 50) return; const m = soma / conta; soma = conta = 0; const muda = () => rend.setPixelRatio(Math.min(devicePixelRatio, leve ? 1 : 1.5) * escala); folga = m < 9.2 ? folga + 1 : 0; if (folga > 7 && escala < 1 && subidas < 4) { folga = 0; subidas++; escala = Math.min(1, escala * 1.15); muda(); } if (m > 11.8 && escala > .55) { escala = Math.max(.55, escala * Math.max(.8, Math.sqrt(10 / m))); muda(); } }
 function laco(agora: number) { if (!captura) requestAnimationFrame(laco); const real = ultimo ? Math.max(0, agora - ultimo) / 1000 : 0, dt = Math.min(.1, real); if (ultimo) { quadros.push(agora - ultimo); if (!captura) ajustaNitidez(agora - ultimo); if (quadros.length > 900) quadros.shift(); } ultimo = agora; mundo.tempo(agora / 1000); /* sem quadro por mais de 2 s (computador dormiu, janela congelada) é interrupção, igual a perder o foco */ if (real > 2 && estado === 'corrida') mudar('pausa'); if (estado === 'corrida') { corrida(real); mostrarFreios(); som.quadro(bike, dt, { fora: !!filmagem, cam, modelo: minhaPintura().modelo, chuva: +chove, agua: bike.agua }); $('crono').textContent = fmt(crono); $('vel').textContent = String(Math.round(bike.vel * 3.6)); } let passo = estado === 'corrida' ? dt : 0; if (replay) { passo = andaReplay(dt); const b = replay.fita.em(replay.t); som.quadro(b, passo, { fora: deFora(), cam, ritmo: .35 + .65 * replay.ritmo, modelo: replay.run.bike.modelo, chuva: +chove, agua: chove ? pocaEm(mapaPocas, b.proj.s, b.proj.l) : 0 }); $('crono').textContent = fmt(Math.min(replay.t, replay.run.total)); $('vel').textContent = String(Math.round(b.vel * 3.6)); }
-  tempoFeio(dt); if (chove && passo > 0) { const b = replay ? replay.fita.em(replay.t) : vis, ag = b.noAr ? 0 : pocaEm(mapaPocas, b.proj.s, b.proj.l); imagem.barro = Math.min(.9, Math.max(0, imagem.barro + passo * (ag * b.vel * .05 + b.vel * .0012 - imagem.barro * .06))); } imagem.relogio = agora / 1000 % 1000;
+  tempoFeio(dt); cuidaBoi(passo, agora / 1000); if (chove && passo > 0) { const b = replay ? replay.fita.em(replay.t) : vis, ag = b.noAr ? 0 : pocaEm(mapaPocas, b.proj.s, b.proj.l); imagem.barro = Math.min(.9, Math.max(0, imagem.barro + passo * (ag * b.vel * .05 + b.vel * .0012 - imagem.barro * .06))); } imagem.relogio = agora / 1000 % 1000;
   camera(replay ? passo : dt); chuva.atualizar(agora / 1000 % 600, cam, dt, 1, rend.domElement.height); particulas.atualizar(replay ? replay.fita.em(replay.t) : vis, passo, rend.domElement.height); const cortou = corteCam; corteCam = false; imagem.render(mundo.cena, cam, cortou ? 0 : passo, mundo.exposicao(cam.position.x, cam.position.z)); }
 /** Interface usada pelos testes e pela comparação com os quadros da run. */
-const api = { op, tempo: ajustaTempo, pocas: mapaPocas,
+const api = { boiada: () => boiada, chamou: () => chamou, op, tempo: ajustaTempo, pocas: mapaPocas,
   placar, abreReplay, Fita, replay: () => replay && { t: replay.t, dura: replay.fita.dura, camera: CAMERAS[qualCamera], ritmo: replay.ritmo, tomadas: replay.pap.tomadas }, irPara: (t: number) => { if (replay) pula(t - replay.t); }, fantasma: () => rival && { nome: rival.run.nome, total: rival.run.total, visivel: vulto.raiz.visible, x: vulto.raiz.position.x, z: vulto.raiz.position.z },
   bike, terreno, som, mundo, particulas, rend, cam, imagem, modelo, quadros, montagem, largar, filmar: (f: typeof filmagem) => { filmagem = f; }, quadro: laco, sDeT, tDeS, ponto, projetar, estado: () => estado, nitidez: () => escala, crono: () => crono, quedas: () => quedas, inspecionar,
   /** Mesma posição do vídeo: tempo, desvio lateral, giro extra e arfagem da câmera em graus. */
   vista(t: number, l = 0, giro = 0, arf = arfagemCamera(t), rol = 0, alt = alturaCamera, fov = 112) { const p = ponto(sDeT(t) - .45, l), y = terreno.chao(p.x, p.z, projetar(p.x, p.z)); modelo.raiz.visible = false; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(p.x, y + alt, p.z); cam.rotation.set(arf * Math.PI / 180 - declividade(sDeT(t)), -p.h - (desvioCamera(t) + giro) * Math.PI / 180, -rol * Math.PI / 180); mundo.seguirSol(p.x, p.y, p.z, p.h); imagem.render(mundo.cena, cam, 0, mundo.exposicao(p.x, p.z)); },
 };
 (window as unknown as { pepe: typeof api }).pepe = api;
-mostraBikes(); vulto.opacidade(true, 1); mundo.aquecer(() => imagem.render(mundo.cena, cam, 0, 1)); $('estado').textContent = 'Pronto.'; $<HTMLButtonElement>('correr').disabled = false; vulto.opacidade(false, 0); mudar('menu'); if (captura) { $('menu').hidden = true; } requestAnimationFrame(laco);
+mostraBikes(); vulto.opacidade(true, 1); mundo.aquecer(() => imagem.render(mundo.cena, cam, 0, 1)); sorteiaBoi(); if (url.has('boi')) await montaBoi(); $('estado').textContent = 'Pronto.'; $<HTMLButtonElement>('correr').disabled = false; vulto.opacidade(false, 0); mudar('menu'); if (captura) { $('menu').hidden = true; } requestAnimationFrame(laco);
