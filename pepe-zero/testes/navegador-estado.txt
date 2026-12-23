@@ -1,15 +1,15 @@
 ok    queda de verdade antes do R | tronco
 ok    R durante a queda: largada limpa | parado: relógio 0.00 s, metro -4.3, aviso "W para largar"
-ok    R durante a queda: relógio espera a linha | 218 quadros, 0 com relógio andando antes da linha; fim no metro 0.6 com 0.86 s
+ok    R durante a queda: relógio espera a linha | 181 quadros, 0 com relógio andando antes da linha; fim no metro 0.6 com 0.86 s
 ok    R durante a pausa no meio da queda: largada limpa | parado: relógio 0.00 s, metro -4.3, aviso "W para largar"
-ok    R durante a pausa no meio da queda: relógio espera a linha | 218 quadros, 0 com relógio andando antes da linha; fim no metro 0.6 com 0.86 s
+ok    R durante a pausa no meio da queda: relógio espera a linha | 185 quadros, 0 com relógio andando antes da linha; fim no metro 0.7 com 0.87 s
 ok    R durante a corrida: largada limpa | parado: relógio 0.00 s, metro -4.3, aviso "W para largar"
 ok    R durante a corrida: relógio espera a linha | 218 quadros, 0 com relógio andando antes da linha; fim no metro 0.6 com 0.86 s
 ok    R durante a pausa: largada limpa | parado: relógio 0.00 s, metro -4.3, aviso "W para largar"
 ok    R durante a pausa: relógio espera a linha | 218 quadros, 0 com relógio andando antes da linha; fim no metro 0.6 com 0.86 s
 ok    R durante a chegada: largada limpa | parado: relógio 0.00 s, metro -4.3, aviso "W para largar"
-ok    R durante a chegada: relógio espera a linha | 217 quadros, 0 com relógio andando antes da linha; fim no metro 0.6 com 0.86 s
+ok    R durante a chegada: relógio espera a linha | 218 quadros, 0 com relógio andando antes da linha; fim no metro 0.6 com 0.86 s
 ok    T no gate não conta queda nem liga o relógio
 ok    pausa: o relógio para e volta de onde parou | 0.204 → 0.204 s, dois quadros depois de continuar 0.213 s
-ok    perda de foco: o relógio para e volta de onde parou | 0.192 → 0.192 s, dois quadros depois de continuar 0.208 s
-ok    aba escondida: o relógio para e volta de onde parou | 0.204 → 0.204 s, dois quadros depois de continuar 0.213 s
+ok    perda de foco: o relógio para e volta de onde parou | 0.192 → 0.192 s, dois quadros depois de continuar 0.204 s
+ok    aba escondida: o relógio para e volta de onde parou | 0.200 → 0.200 s, dois quadros depois de continuar 0.204 s

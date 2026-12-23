@@ -84,7 +84,7 @@ O trackwalk mostra terra lavada, lonas nos apoios e fita de isolamento. Esses da
 
 Daniel achou a pilotagem boa, mas arcade. O que mudou:
 
-- Q (ou botão esquerdo) é o freio da frente, E (ou botão direito) é o de trás, S ou espaço usa os dois sem travar. As barras na tela mostram a pressão.
+- S (ou botão esquerdo) é o freio da frente e espaço (ou botão direito) é o de trás. A seta para baixo usa os dois sem travar. As barras na tela mostram a pressão.
 - A 32 km/h, os dois param em 6,3 m, só a frente em 7,1 m e só a traseira em 16,9 m, com a roda travada.
 - Segurar a frente deitado derruba ("Perdeu a frente"). A traseira faz a bike atravessar sem cair.
 - A bike deita antes de virar e leva cerca de 0,27 s para trocar de lado. O máximo é 38°; antes era 48°.
@@ -92,6 +92,18 @@ Daniel achou a pilotagem boa, mas arcade. O que mudou:
 - Os recordes recomeçaram, porque os tempos antigos não são comparáveis.
 
 Os valores buscam comportamento plausível e não foram medidos numa bike real.
+
+## Curvas que escoram
+
+Daniel apontou que as curvas inclinadas pareciam enfeite. A medição confirmou: sem tecla, a 8 e 10 m/s, a bike saía por cima da maioria das curvas grandes, apesar da parede de 40° a 50°.
+
+- Agora a bike encaixa na parede e faz a curva junto. Rápido ela sobe, devagar ela desce, e a tecla escolhe a altura da linha.
+- A parede só decide o rumo. Quem vira a bike continua sendo a força do chão e do pneu, com o mesmo limite de aderência.
+- As 10 curvas com parede de 1 m ou mais e giro acima de 45° são feitas sem tecla a 6 e 8 m/s. A 10 m/s, a Curva 1 e o Descampado 3 ainda jogam para fora.
+- Com a tecla para dentro, nenhuma das 10 solta por cima a 8 e 10 m/s.
+- As paredes baixas, como a do Descampado 2 (45 cm numa curva de uns 5 m de raio), seguram pouco: ali é preciso frear.
+
+O ajuste seguiu a física de uma curva inclinada e a descrição de Daniel. O No Flat Ground não foi medido nesse ponto.
 
 ## Largada, relógio e testes
 
