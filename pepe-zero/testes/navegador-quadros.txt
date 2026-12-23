@@ -1,4 +1,4 @@
-ok    quadros em 1600x900, jumpline | {"n":973,"media":97,"p99":14,"max":27.8,"chamadas":1,"tri":1}
-ok    quadros em 1600x900, mata | {"n":1093,"media":113,"p99":14,"max":41.7,"chamadas":1,"tri":1}
-ok    quadros em 1600x900, corredor | {"n":1172,"media":127,"p99":14,"max":14.4,"chamadas":1,"tri":1}
-ok    quadros em 1600x900, descampado | {"n":1479,"media":142,"p99":13.8,"max":14,"chamadas":1,"tri":1}
+FALHA quadros em 1600x900, jumpline | {"n":901,"media":90,"p99":20.8,"max":20.9,"nitidez":0.65,"chamadas":1090,"tri":3801430}
+ok    quadros em 1600x900, mata | {"n":938,"media":96,"p99":14,"max":20.9,"nitidez":0.65,"chamadas":942,"tri":3264505}
+ok    quadros em 1600x900, corredor | {"n":1525,"media":118,"p99":14,"max":27.8,"nitidez":0.99,"chamadas":551,"tri":2320081}
+ok    quadros em 1600x900, descampado | {"n":1084,"media":109,"p99":14,"max":20.7,"nitidez":1,"chamadas":374,"tri":2300956}

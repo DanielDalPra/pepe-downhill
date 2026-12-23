@@ -26,6 +26,12 @@ const t0 = performance.now(), imagem = new Imagem(rend, leve), terreno = new Ter
 mundo.cena.add(cam); mundo.cena.add(modelo.raiz); const montagem = performance.now() - t0;
 
 let estado: Estado = 'menu', crono = 0, largou = false, prox = 0, minhas: number[] = [], quedas = 0, treino = false, acum = 0, ultimo = 0, camPitch = -.2, camLean = 0, camY = 0, quedaT = 0, inspS = 0, inspAlt = alturaCamera, cima = false, olhar = 0, corpoZ = 0, corpoV = 0, batida = 0, preso = 0;
+let fase = 0, balanco = 0;
+/** O que se vê fica entre os dois últimos passos da física; sem isso cada quadro anda 1 ou 2 passos e a imagem treme. */
+const vis = Object.create(bike) as Bike, MEXE = ['x', 'y', 'z', 'yaw', 'pitch', 'lean', 'guidao', 'whip', 'vy'] as const, de = { b: {} as Record<string, number>, f: { ...bike.frente }, t: { ...bike.tras } };
+const guarda = () => { for (const k of MEXE) de.b[k] = bike[k]; Object.assign(de.f, bike.frente); Object.assign(de.t, bike.tras); };
+function suaviza(f: number) { for (const k of MEXE) vis[k] = de.b[k] + (bike[k] - de.b[k]) * f; const m = (a: typeof de.f, b: typeof de.f) => ({ ...b, comp: a.comp + (b.comp - a.comp) * f, giro: a.giro + (b.giro - a.giro) * f }); vis.frente = m(de.f, bike.frente); vis.tras = m(de.t, bike.tras); }
+guarda();
 const teclas = new Set<string>();
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0').replace('.', ',')}`;
 const chaveRec = () => `pepe-zero.recorde.${op.assistido ? 'assistido' : 'livre'}.v3`;
@@ -33,7 +39,7 @@ const recorde = () => ler<Recorde | null>(chaveRec(), null);
 const mostraRec = () => { const r = recorde(); $('recorde').textContent = r ? `Recorde neste modo: ${fmt(r.total)}` : 'Sem recorde neste modo ainda.'; };
 const aviso = (s: string) => { $('aviso').textContent = s; };
 function mudar(e: Estado) { estado = e; $('menu').hidden = !(e === 'menu' || e === 'pausa' || e === 'fim'); $('hud').hidden = !(e === 'corrida' || e === 'fim'); $('legenda').hidden = e !== 'inspecao'; $('continuar').hidden = e !== 'pausa'; modelo.raiz.visible = e !== 'inspecao' && !captura; if (e !== 'corrida') som.silenciar(); if (e === 'pausa') $('estado').textContent = `Pausado em ${fmt(crono)}`; mostraRec(); teclas.clear(); (document.activeElement as HTMLElement)?.blur(); }
-function largar(s = -4.3, v = 0, l = 0) { bike.por(s, v, l); crono = 0; minhas = []; prox = 0; quedas = 0; largou = false; voltaS = -99; treino = s > 0; while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); }
+function largar(s = -4.3, v = 0, l = 0) { bike.por(s, v, l); guarda(); crono = 0; minhas = []; prox = 0; quedas = 0; largou = false; voltaS = -99; treino = s > 0; while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); }
 function inspecionar(s: number) { inspS = Math.max(-5, Math.min(sDeT(122), s)); cima = false; mudar('inspecao'); }
 setores.forEach(o => { const b = document.createElement('button'); b.textContent = `${o.n}. ${o.nome}`; b.onclick = () => inspecionar(sDeT(o.t)); $('setores').append(b); });
 $('correr').onclick = () => largar(); $('continuar').onclick = () => { som.iniciar(); ultimo = 0; mudar('corrida'); };
@@ -48,14 +54,14 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => teclas.delete(e.key.toLowerCase())); addEventListener('blur', () => { teclas.clear(); if (estado === 'corrida' && !captura) mudar('pausa'); });
 let voltaS = -99;
 /** Volta ao último ponto seguro. Se o jogador trava de novo ali perto, recua mais 8 m. */
-function voltar() { preso = 0; const s = Math.abs(bike.seguroS - voltaS) < 3 && bike.proj.s < voltaS + 14 ? Math.max(-4.3, voltaS - 8) : bike.seguroS; voltaS = s; bike.por(s, s > 6 ? 5 : 0); quedaT = 0; camY = bike.y; corpoV = corpoZ = 0; aviso(''); quedas++; }
+function voltar() { preso = 0; const s = Math.abs(bike.seguroS - voltaS) < 3 && bike.proj.s < voltaS + 14 ? Math.max(-4.3, voltaS - 8) : bike.seguroS; voltaS = s; bike.por(s, s > 6 ? 5 : 0); guarda(); quedaT = 0; camY = bike.y; corpoV = corpoZ = 0; aviso(''); quedas++; }
 const tem = (...k: string[]) => k.some(x => teclas.has(x)); let direcao = 0;
 function comando(dt: number): Comando { const alvo = (tem('d', 'arrowright') ? 1 : 0) - (tem('a', 'arrowleft') ? 1 : 0); direcao += (alvo - direcao) * Math.min(1, dt * (alvo ? 8 : 11)); const f = tem('s', ' ', 'arrowdown') ? 1 : 0; return { pedal: tem('w', 'arrowup') ? 1 : 0, direcao, freio: Math.max(f, op.assistido ? freioAssistido(bike) : 0) }; }
 const NOMES: Record<string, string> = { tronco: 'Pegou a árvore', aterrissagem: 'Recepção forte demais', tombo: 'Capotou', fora: 'Saiu da pista' };
 function corrida(dt: number) {
   if (quedaT > 0) { quedaT -= dt; crono += dt; if (quedaT <= 0) voltar(); return; }
   acum += Math.min(dt, .1);
-  while (acum >= DT) { acum -= DT; const ar = bike.noAr; bike.passo(comando(DT)); if (ar > .15 && !bike.noAr) { batida = Math.min(.12, bike.impacto * .02); som.batida(bike.impacto); }
+  while (acum >= DT) { acum -= DT; const ar = bike.noAr; guarda(); bike.passo(comando(DT)); if (ar > .15 && !bike.noAr) { batida = Math.min(.12, bike.impacto * .02); som.batida(bike.impacto); }
     if (!largou && bike.proj.s > -3.2) { largou = true; aviso(''); } if (largou) crono += DT;
     if (largou) { const antes = preso; preso = bike.vel < .5 && tem('w', 'arrowup') ? preso + DT : 0; if (preso > 1.5 && antes <= 1.5) aviso('Travou? T volta ao último ponto seguro'); if (!preso && antes > 1.5) aviso(''); }
     if (bike.queda) { quedaT = 1; aviso(NOMES[bike.queda]); break; }
@@ -65,24 +71,27 @@ function corrida(dt: number) {
 function camera(dt: number) {
   if (estado === 'inspecao') { const v = (tem('shift') ? 22 : 7) * dt; if (tem('d', 'arrowright', 'arrowup')) inspS += v; if (tem('a', 'arrowleft', 'arrowdown')) inspS -= v; if (tem('w')) inspAlt = Math.min(12, inspAlt + dt * 2); if (tem('s')) inspAlt = Math.max(.6, inspAlt - dt * 2); inspS = Math.max(-5, Math.min(sDeT(122), inspS)); const p = ponto(inspS), q = projetar(p.x, p.z), y = terreno.chao(p.x, p.z, q), t = tDeS(inspS), se = [...setores].reverse().find(o => t >= o.t - .05) ?? setores[0], cf = cam.fov; if (cima) { cam.position.set(p.x, y + 55, p.z); cam.rotation.set(-Math.PI / 2 + .001, -p.h, 0); } else { cam.position.set(p.x, y + inspAlt, p.z); cam.rotation.set(-.32, -p.h, 0); } cam.fov = 80; if (cf !== 80) cam.updateProjectionMatrix(); $('legenda').textContent = `Setor ${se.n}, ${se.nome}. Vídeo da run em ${t.toFixed(1).replace('.', ',')} s, metro ${Math.max(0, inspS).toFixed(0)}. Esc volta.`; mundo.seguirSol(p.x, p.y, p.z, p.h); return; }
   if (estado === 'menu') { const p = ponto(-5.2, .35), y = terreno.chao(p.x, p.z, projetar(p.x, p.z)); cam.position.set(p.x, y + 1.75, p.z); cam.rotation.set(-.2, -p.h + .06 + Math.sin(performance.now() / 4000) * .02, 0); mundo.seguirSol(p.x, p.y, p.z, p.h); modelo.vitrine(true); const m = ponto(-3.1, .55); modelo.raiz.position.set(m.x, terreno.chao(m.x, m.z, projetar(m.x, m.z)), m.z); modelo.raiz.rotation.set(0, -m.h + .95, 0, 'YXZ'); modelo.atualizar(null, dt, -.3); return; }
-  const est = op.estavel, a = 1 - Math.exp(-dt * (est ? 7 : 22)); batida *= Math.exp(-dt * 8); camPitch += (bike.pitch * (est ? .75 : 1) - .42 - camPitch) * a; camLean += (bike.lean * (est ? .4 : .7) - camLean) * a; 
+  suaviza(estado === 'corrida' ? acum / DT : 1);
+  const est = op.estavel, a = 1 - Math.exp(-dt * (est ? 7 : 22)); batida *= Math.exp(-dt * 8); camPitch += (vis.pitch * (est ? .75 : 1) - .42 - camPitch) * a; camLean += (vis.lean * (est ? .5 : .75) - camLean) * a; 
   // O corpo é solto da bike: freando vai para trás, pedalando avança, e as pernas absorvem o chão.
-  corpoZ += (Math.max(-.09, Math.min(.12, -bike.along * .022)) - corpoZ) * (1 - Math.exp(-dt * 5));
-  for (let q = dt; q > 0; q -= .004) { const h2 = Math.min(q, .004), w = est ? 13 : 17; corpoV += ((bike.y - camY) * w * w - (corpoV - bike.vy) * 2 * .75 * w) * h2; camY += corpoV * h2; } const folga = camY - bike.y; if (Math.abs(folga) > .2) { camY = bike.y + Math.sign(folga) * .2; corpoV = bike.vy; }
-  olhar += (bike.guidao * .6 - olhar) * (1 - Math.exp(-dt * 5)); const h = bike.yaw, r = .04 + corpoZ, inc = bike.lean * .6 + (bike.pedalando && !bike.noAr ? Math.sin(performance.now() / 1000 * Math.min(11, 3 + bike.vel * .8)) * .035 : 0), sq = quedaT > 0 ? (1 - quedaT) * .8 : 0;
-  /* a cabeça vai junto com a bike para dentro da curva */ const lado = Math.sin(inc) * 1.12;
-  cam.position.set(bike.x - Math.sin(h) * r + Math.cos(h) * lado, camY + alturaCamera - .18 - batida - sq - (1 - Math.cos(inc)) * 1.1, bike.z + Math.cos(h) * r + Math.sin(h) * lado); cam.rotation.set(camPitch, -h - olhar, -camLean - sq * .9);
-  const fv = 78 + Math.min(12, bike.vel * .75); if (Math.abs(fv - cam.fov) > .05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
-  modelo.raiz.position.set(bike.x, bike.y - CURSO, bike.z); modelo.raiz.rotation.set(bike.pitch, -h, -inc, 'YXZ'); modelo.atualizar(bike, estado === 'corrida' ? dt : 0, bike.guidao * 1.25, corpoZ);
-  mundo.seguirSol(bike.x, bike.y, bike.z, h);
+  corpoZ += (Math.max(-.09, Math.min(.12, -vis.along * .022)) - corpoZ) * (1 - Math.exp(-dt * 5));
+  for (let q = dt; q > 0; q -= .004) { const h2 = Math.min(q, .004), w = est ? 13 : 17; corpoV += ((vis.y - camY) * w * w - (corpoV - vis.vy) * 2 * .75 * w) * h2; camY += corpoV * h2; } const folga = camY - vis.y; if (Math.abs(folga) > .2) { camY = vis.y + Math.sign(folga) * .2; corpoV = vis.vy; }
+  // o balanço da pedalada soma ângulo a cada quadro; multiplicar o relógio pela cadência fazia a bike tremer na arrancada
+  fase += dt * Math.min(11, 3 + vis.vel * .8); balanco += ((vis.pedalando && !vis.noAr ? 1 : 0) - balanco) * (1 - Math.exp(-dt * 6));
+  olhar += (vis.guidao * .6 - olhar) * (1 - Math.exp(-dt * 5)); const h = vis.yaw, r = .04 + corpoZ, corpoL = vis.lean * .78, inc = vis.lean * 1.05 + Math.sin(fase) * .03 * balanco, sq = quedaT > 0 ? (1 - quedaT) * .8 : 0;
+  /* a cabeça vai junto com a bike para dentro da curva */ const lado = Math.sin(corpoL) * 1.12;
+  cam.position.set(vis.x - Math.sin(h) * r + Math.cos(h) * lado, camY + alturaCamera - .18 - batida - sq - (1 - Math.cos(corpoL)) * 1.1, vis.z + Math.cos(h) * r + Math.sin(h) * lado); cam.rotation.set(camPitch, -h - olhar - vis.whip * .22, -camLean - sq * .9);
+  const fv = 78 + Math.min(12, vis.vel * .75); if (Math.abs(fv - cam.fov) > .05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
+  const rola = vis.whip * .75, hb = h + vis.whip, sobe = 1.05 * (1 - Math.cos(rola)), vai = 1.05 * Math.sin(rola); /* no whip a bike gira pelo guidão e joga a traseira, em vez de girar pelo pneu */ modelo.raiz.position.set(vis.x - Math.cos(hb) * vai, vis.y - CURSO + sobe, vis.z - Math.sin(hb) * vai); modelo.raiz.rotation.set(vis.pitch, -hb, -inc - rola, 'YXZ'); modelo.atualizar(vis, estado === 'corrida' ? dt : 0, vis.guidao * 1.25, corpoZ);
+  mundo.seguirSol(vis.x, vis.y, vis.z, h);
 }
-const quadros: number[] = []; let escala = 1, soma = 0, conta = 0;
-/** Se a placa não segura uns 85 quadros por segundo, baixa a nitidez aos poucos; o jogo continua liso. */
-function ajustaNitidez(ms: number) { if (estado !== 'corrida' || ms > 90) return; soma += ms; if (++conta < 50) return; const m = soma / conta; soma = conta = 0; if (m > 11.8 && escala > .65) { escala = Math.max(.65, escala * Math.max(.8, Math.sqrt(10 / m))); rend.setPixelRatio(Math.min(devicePixelRatio, leve ? 1 : 1.5) * escala); } }
+const quadros: number[] = []; let escala = 1, soma = 0, conta = 0, folga = 0, subidas = 0;
+/** Se a placa não segura uns 85 quadros por segundo, baixa a nitidez aos poucos. Com folga por uns 3 segundos ela volta, no máximo quatro vezes, para não ficar oscilando. */
+function ajustaNitidez(ms: number) { if (estado !== 'corrida' || ms > 90) return; soma += ms; if (++conta < 50) return; const m = soma / conta; soma = conta = 0; const muda = () => rend.setPixelRatio(Math.min(devicePixelRatio, leve ? 1 : 1.5) * escala); folga = m < 9.2 ? folga + 1 : 0; if (folga > 7 && escala < 1 && subidas < 4) { folga = 0; subidas++; escala = Math.min(1, escala * 1.15); muda(); } if (m > 11.8 && escala > .65) { escala = Math.max(.65, escala * Math.max(.8, Math.sqrt(10 / m))); muda(); } }
 function laco(agora: number) { if (!captura) requestAnimationFrame(laco); const dt = ultimo ? Math.min(.1, (agora - ultimo) / 1000) : 0; if (ultimo) { quadros.push(agora - ultimo); if (!captura) ajustaNitidez(agora - ultimo); if (quadros.length > 900) quadros.shift(); } ultimo = agora; mundo.tempo(agora / 1000); if (estado === 'corrida') { corrida(dt); som.atualizar(bike.vel, bike.frente.contato || bike.tras.contato, bike.derrapa); $('crono').textContent = fmt(crono); $('vel').textContent = String(Math.round(bike.vel * 3.6)); } camera(dt); imagem.render(mundo.cena, cam, estado === 'corrida' ? dt : 0, mundo.exposicao(cam.position.x, cam.position.z)); }
 /** Interface usada pelos testes e pela comparação com os quadros da run. */
 const api = {
-  bike, terreno, mundo, rend, cam, imagem, quadros, montagem, largar, sDeT, tDeS, ponto, projetar, estado: () => estado, nitidez: () => escala, crono: () => crono, inspecionar,
+  bike, terreno, mundo, rend, cam, imagem, modelo, quadros, montagem, largar, sDeT, tDeS, ponto, projetar, estado: () => estado, nitidez: () => escala, crono: () => crono, inspecionar,
   /** Mesma posição do vídeo: tempo, desvio lateral, giro extra e arfagem da câmera em graus. */
   vista(t: number, l = 0, giro = 0, arf = arfagemCamera(t), rol = 0, alt = alturaCamera, fov = 112) { const p = ponto(sDeT(t) - .45, l), y = terreno.chao(p.x, p.z, projetar(p.x, p.z)); modelo.raiz.visible = false; cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(p.x, y + alt, p.z); cam.rotation.set(arf * Math.PI / 180 - declividade(sDeT(t)), -p.h - (desvioCamera(t) + giro) * Math.PI / 180, -rol * Math.PI / 180); mundo.seguirSol(p.x, p.y, p.z, p.h); imagem.render(mundo.cena, cam, 0, mundo.exposicao(p.x, p.z)); },
 };

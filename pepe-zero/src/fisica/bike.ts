@@ -16,6 +16,7 @@ const roda = (): Roda => ({ contato: true, comp: 0, antes: 0, carga: 0, media: M
 
 export class Bike {
   x = 0; y = 0; z = 0; vx = 0; vy = 0; vz = 0; yaw = 0; wy = 0; pitch = 0; wp = 0; lean = 0; guidao = 0;
+  /** Giro da bike por baixo do piloto num salto grande, em radianos. A trajetória não muda. */ whip = 0; /** Quanto o apoio da curva inclina para dentro, de -1 a 1. */ apoiado = 0;
   frente = roda(); tras = roda(); proj: Proj = { s: 0, l: 0, d: 0, i: 0 };
   noAr = 0; ultimoVoo = 0; impacto = 0; queda: Queda = ''; seguroS = 0; voos: { s: number; t: number; dist: number }[] = [];
   derrapa = 0; pedalando = 0; freando = 0; along = 0; private fase = 0; private x0 = 0; private z0 = 0; private s0 = 0;
@@ -25,7 +26,7 @@ export class Bike {
     const f = ponto(s + MEIO, l), r = ponto(s - MEIO, l), hf = this.t.chao(f.x, f.z, projetar(f.x, f.z)), hr = this.t.chao(r.x, r.z, projetar(r.x, r.z));
     this.pitch = Math.atan2(hf - hr, ENTRE); this.y = (hf + hr) / 2 + CURSO - .05; const c = Math.cos(this.pitch);
     this.vx = Math.sin(p.h) * v * c; this.vz = -Math.cos(p.h) * v * c; this.vy = Math.sin(this.pitch) * v;
-    this.wy = this.wp = this.lean = this.guidao = this.noAr = this.impacto = this.derrapa = this.freando = this.along = 0; this.queda = ''; this.frente = roda(); this.tras = roda(); this.seguroS = s; this.voos = [];
+    this.whip = this.apoiado = this.wy = this.wp = this.lean = this.guidao = this.noAr = this.impacto = this.derrapa = this.freando = this.along = 0; this.queda = ''; this.frente = roda(); this.tras = roda(); this.seguroS = s; this.voos = [];
   }
   get vel() { return Math.hypot(this.vx, this.vy, this.vz); }
   /** y é a altura do centro das rodas no solo + curso. */
@@ -33,14 +34,14 @@ export class Bike {
     if (this.queda) return;
     const v = Math.hypot(this.vx, this.vz), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     // o piloto só consegue pedir a direção que o corpo acompanha
-    const maxD = Math.min(.62, Math.atan(ENTRE * LATERAL / Math.max(v * v, 4))), alvo = c.direcao * maxD;
+    const maxD = Math.min(.62, Math.atan(ENTRE * (LATERAL + G * Math.abs(this.apoiado) * .8) / Math.max(v * v, 4))), alvo = c.direcao * maxD;
     this.guidao += (alvo - this.guidao) * Math.min(1, DT * 14); this.pedalando = c.pedal;
     // o dedo leva um instante para apertar: um toque só tira um pouco de velocidade
     this.freando += (c.freio - this.freando) * Math.min(1, DT * (c.freio > this.freando ? 8 : 16));
     if (c.pedal) this.fase += DT * Math.min(11, 3 + v * .8);
     // ângulo entre para onde a bike aponta e para onde ela vai
     const lado = this.vx * cy + this.vz * sy - this.wy * MEIO /* a roda de trás segue a linha, quem abre é a frente */, frente = this.vx * sy - this.vz * cy, beta = v > 1 ? Math.atan2(lado, Math.abs(frente)) : 0;
-    let fx = 0, fy = -M * G, fz = 0, tp = 0, contatos = 0, pico = 0, longo = 0; this.derrapa = 0;
+    let fx = 0, fy = -M * G, fz = 0, tp = 0, contatos = 0, pico = 0, longo = 0, inclina = 0; this.derrapa = 0;
     const ar = .28 * this.vel; fx -= ar * this.vx; fy -= ar * this.vy; fz -= ar * this.vz;
     for (const k of [1, -1] as const) {
       const w = k === 1 ? this.frente : this.tras, px = this.x + sy * cp * MEIO * k, pz = this.z - cy * cp * MEIO * k, py = this.y + sp * MEIO * k - CURSO;
@@ -65,6 +66,7 @@ export class Bike {
       const sobra = Math.max(.3 * lim, Math.sqrt(Math.max(0, lim * lim - Fl * Fl))); Ff = Math.max(-sobra, Math.min(sobra, Ff)); const tot = Math.hypot(Fl, Ff); if (tot > lim) { Fl *= lim / tot; Ff *= lim / tot; }
       if (Math.abs(vl) > .7) this.derrapa = Math.max(this.derrapa, Math.min(1, Math.abs(vl) / 2)); longo += Ff;
       fx += N * n[0] + Fl * rx + Ff * ax; fy += N * n[1] + Fl * ry + Ff * ay; fz += N * n[2] + Fl * rz + Ff * az;
+      inclina += (n[0] * cy + n[2] * sy) / n[1] / 2;
       // braço da mola: normal da rampa projetada no plano da bike
       const nf = n[0] * sy - n[2] * cy; tp += N * (n[1] * cp - nf * sp) * MEIO * k;
       w.giro += vf * DT / RAIO;
@@ -73,15 +75,18 @@ export class Bike {
     if (contatos) { tp -= this.wp * 150; tp += longo * .4; /* a frente afunda no freio e a traseira senta na pedalada */ const alvoP = Math.atan2(this.frente.chao - this.tras.chao, ENTRE * Math.max(.4, cp)); if (contatos === 1) tp += (alvoP - this.pitch) * 520; }
     else { const traj = Math.atan2(this.vy, Math.max(v, 1)); tp += (Math.max(-.6, Math.min(.5, traj)) - this.pitch) * 75 - this.wp * 34; }
     // O piloto cuida do rumo: a direção pede um giro e o corpo realinha a bike quando ela sai de lado. Freio e pedrinha não torcem a bike.
-    const alinhar = Math.sign(beta) * Math.max(0, Math.abs(beta) - .03) * (contatos ? 5 : 2.5), giro = contatos ? frente * Math.tan(this.guidao) / ENTRE : c.direcao * .7;
-    this.wy += (giro + alinhar - this.wy) * Math.min(1, DT * (contatos ? 11 : 2.2)); this.along += (longo / M - this.along) * Math.min(1, DT * 10);
+    const alinhar = Math.sign(beta) * Math.max(0, Math.abs(beta) - .03) * (contatos ? 5 : 2.5), giro = contatos ? frente * Math.tan(this.guidao) / ENTRE : c.direcao * .3;
+    // Curva com apoio: a parede inclinada empurra para dentro e a bike vira junto, mesmo sem esterçar. Fora dos apoios nada muda.
+    const lp = contatos ? this.ladoApoio(this.proj) : 0, banco = lp && Math.sign(inclina) === -lp ? Math.max(-1, Math.min(1, inclina)) : 0; this.apoiado += (banco - this.apoiado) * Math.min(1, DT * 10);
+    const embala = contatos ? G * this.apoiado / Math.max(v, 6) * Math.max(0, Math.min(1, (v - 2) / 4)) * (1 - .75 * this.freando) : 0;
+    this.wy += (giro + embala + alinhar - this.wy) * Math.min(1, DT * (contatos ? 11 : 2.2)); this.along += (longo / M - this.along) * Math.min(1, DT * 10);
     this.vx += fx / M * DT; this.vy += fy / M * DT; this.vz += fz / M * DT;
     this.wp += tp / INERCIA * DT;
     this.x += this.vx * DT; this.y += this.vy * DT; this.z += this.vz * DT; this.yaw += this.wy * DT; this.pitch += this.wp * DT;
     // quase parado o piloto põe o pé no chão e gira a bike
     if (contatos && v < 1.5) this.yaw += c.direcao * 1.3 * (1 - v / 1.5) * DT;
     this.proj = projetar(this.x, this.z, this.proj.s)!;
-    const al = Math.atan2(v * this.wy, G); this.lean += (Math.max(-.9, Math.min(.9, al)) - this.lean) * Math.min(1, DT * 7);
+    const al = Math.atan2(v * this.wy, G) + (contatos ? c.direcao * .1 * Math.min(1, v / 4) : 0); this.lean += (Math.max(-1, Math.min(1, al)) - this.lean) * Math.min(1, DT * 9); this.voa(c, contatos, v);
     if (!contatos) { if (!this.noAr) { this.x0 = this.x; this.z0 = this.z; this.s0 = this.proj.s; } this.noAr += DT; }
     else {
       if (this.noAr > .12) { this.ultimoVoo = this.noAr; this.voos.push({ s: this.s0, t: this.noAr, dist: Math.hypot(this.x - this.x0, this.z - this.z0) }); this.impacto = pico; if (pico > 8.4) this.queda = 'aterrissagem'; }
@@ -92,12 +97,17 @@ export class Bike {
     if (v > .8) for (const q of this.t.troncosPerto(this.x, this.z)) { const dx = this.x - q.x, dz = this.z - q.z, d = Math.hypot(dx, dz), R = q.r + .24; if (d < R) { const nx = dx / d, nz = dz / d, vn = this.vx * nx + this.vz * nz; if (vn < -3.2) this.queda = 'tronco'; if (vn < 0) { this.vx -= vn * nx * 1.2; this.vz -= vn * nz * 1.2; } this.x = q.x + nx * R; this.z = q.z + nz * R; } }
     if (this.proj.d > 13 && this.proj.s < S1 - 3) this.queda = 'fora';
   }
+  /** Whip: só abre em voo longo, segue a tecla e volta sozinho antes de tocar o chão. */
+  private voa(c: Comando, contatos: number, v: number) {
+    let alvo = 0, r = 14; if (!contatos) { const h = Math.max(0, this.y - CURSO - this.t.chao(this.x, this.z, this.proj)), cai = (this.vy + Math.sqrt(this.vy * this.vy + 2 * G * h)) / G, voo = this.noAr + cai, grande = Math.max(0, Math.min(1, (voo - .4) / .25)) * Math.min(1, v / 6); r = cai < .26 ? 11 : 6.5; if (cai >= .26) alvo = c.direcao * .85 * grande; }
+    this.whip += (alvo - this.whip) * Math.min(1, DT * r);
+  }
+  private ladoApoio(p: Proj): number { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b && p.l * q.o.lado > 0) return q.o.lado; return 0; }
   /** Ponto de volta nunca fica em cima de salto, dentro de vão ou colado na rampa. Antes de duplo sobra embalo para passar o vão. */
   private plano(s: number) { return !this.t.pecas.some(q => (q.o.tipo === 'duplo' || q.o.tipo === 'mesa' || q.o.tipo === 'degrau' || (q.o.tipo === 'rolo' && q.o.h > .5)) && s > q.a - (q.o.tipo === 'duplo' ? 16 : 2.5) && s < q.b + .5); }
   /** O pneu tem tamanho: ele pisa em média, sem copiar cada pedrinha. */
   private piso3(x: number, z: number, p: Proj) { const e = .13, dx = Math.sin(this.yaw) * e, dz = -Math.cos(this.yaw) * e; return this.t.chao(x, z, p) * .5 + (this.t.chao(x + dx, z + dz, p) + this.t.chao(x - dx, z - dz, p)) * .25; }
-  private piso(x: number, z: number, p: Proj): [number] { void x; void z; const w = this.t.larg(p.s) / 2, a = Math.abs(p.l); return [a < w + .3 ? 1 : a > w + 1.2 ? this.apoio(p) : Math.max(this.apoio(p), 1 - (a - w - .3) / .9)]; }
-  private apoio(p: Proj) { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b && p.l * q.o.lado > 0) return 1; return 0; }
+  private piso(x: number, z: number, p: Proj): [number] { void x; void z; const w = this.t.larg(p.s) / 2, a = Math.abs(p.l); return [a < w + .3 ? 1 : a > w + 1.2 ? Math.abs(this.ladoApoio(p)) : Math.max(Math.abs(this.ladoApoio(p)), 1 - (a - w - .3) / .9)]; }
 }
 
 /** Freio assistido: olha a curvatura à frente e segura a velocidade. Não esterça. */

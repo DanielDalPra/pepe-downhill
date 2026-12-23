@@ -12,12 +12,20 @@ ok    arranca de 0 a 25 km/h em menos de 2,2 s | 1.97 s
 ok    freia de 32 km/h em menos de 7 m | 6.9 m, 1.38 s
 ok    curva no limite a 5 m/s sem sair de lado | maior ângulo de escorregamento 3.8°
 ok    curva no limite a 8 m/s sem sair de lado | maior ângulo de escorregamento 2.2°
-ok    toque no freio, reto: a bike não roda | giro a mais: metade até 0°, 90% até 1°, pior 4°
-ok    toque no freio, em curva: a bike não roda | giro a mais: metade até 3°, 90% até 7°, pior 15°
-ok    freada longa, reto: a bike não roda | giro a mais: metade até 0°, 90% até 5°, pior 21°
-ok    freada longa, em curva: a bike não roda | giro a mais: metade até 10°, 90% até 16°, pior 29°
+ok    toque no freio, reto: a bike não roda | fora de apoio, giro a mais: metade até 0°, 90% até 0°, pior 1°
+ok    toque no freio, reto: não sai mais de lado do que sem freio | pista inteira, 90% até 6° com freio e 6° sem; pior 12° e 11°
+ok    toque no freio, em curva: a bike não roda | fora de apoio, giro a mais: metade até 3°, 90% até 6°, pior 12°
+ok    toque no freio, em curva: não sai mais de lado do que sem freio | pista inteira, 90% até 13° com freio e 14° sem; pior 40° e 27°
+ok    freada longa, reto: a bike não roda | fora de apoio, giro a mais: metade até 0°, 90% até 1°, pior 4°
+ok    freada longa, reto: não sai mais de lado do que sem freio | pista inteira, 90% até 6° com freio e 6° sem; pior 9° e 11°
+ok    freada longa, em curva: a bike não roda | fora de apoio, giro a mais: metade até 10°, 90% até 15°, pior 25°
+ok    freada longa, em curva: não sai mais de lado do que sem freio | pista inteira, 90% até 8° com freio e 14° sem; pior 40° e 27°
 ok    toque no freio tira só um pouco de velocidade | 25 → 23 km/h
-ok    Mesa 1: voo depende da velocidade | 5 m/s → 0.8 m, 0.18 s   10 m/s → 7.5 m, 0.90 s 
+ok    apoio joga para dentro sem esterçar | 16° 29° 19° 17° 29° 25° 22° 28° 30° 28° 31°
+ok    no plano, sem esterçar, segue reto | 0.0°
+ok    whip abre no salto grande e volta antes do chão | direita 40° → 1°, esquerda 40° → 1° 
+ok    pulo pequeno não abre whip | 0°
+ok    Mesa 1: voo depende da velocidade | 5 m/s → 0.8 m, 0.18 s   10 m/s → 7.5 m, 0.91 s 
 ok    Mesa 2: voo depende da velocidade | 5 m/s → 0.0 m, 0.00 s   10 m/s → 7.2 m, 0.86 s 
 ok    Mesa 3: voo depende da velocidade | 5 m/s → 0.7 m, 0.15 s   10 m/s → 7.2 m, 0.88 s 
 ok    Duplo 1: voo depende da velocidade | 5 m/s → 1.8 m, 0.36 s   9.5 m/s → 3.7 m, 0.41 s 
@@ -28,5 +36,5 @@ ok    Duplo 1: curto a 7 m/s, passa o vão a 11 m/s | vão 4.4 m, 3.0 m , 7.0 m
 ok    Duplo 2: curto a 7 m/s, passa o vão a 11 m/s | vão 3.6 m, 2.4 m , 8.4 m
 ok    segurando só W sai da linha | sai em t≈25.4 do vídeo, fim: fora
 ok    voltar ao ponto seguro sempre deixa seguir
-ok    percurso inteiro é pilotável até a estrada | 102.9 s, quedas 0 
+ok    percurso inteiro é pilotável até a estrada | 102.6 s, quedas 0 
 ok    piloto de teste termina com no máximo 2 quedas

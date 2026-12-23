@@ -72,6 +72,15 @@ Na versão atual, em 78 freadas longas em curva ao longo da pista, metade girou 
 
 O trackwalk mostra terra lavada, lonas nos apoios e fita de isolamento. Esses danos não entraram no modelo, que segue a run. Carros, motos e pessoas do dia do evento também ficaram fora.
 
+## Bike: apoio, whip e tremida
+
+- Nas curvas com apoio, a parede inclinada agora vira a bike para dentro mesmo sem esterçar: de 16° a 31° em 0,6 s nos 11 apoios com 1 m ou mais. No plano ela segue reto.
+- Em salto grande, A ou D abrem o whip, até cerca de 40° no teste. Ele volta antes do pouso e não aparece em pulo pequeno.
+- Na tela a bike deita até cerca de 60° na curva; antes parava em 31°.
+- A tremida na arrancada vinha do balanço da pedalada, que saltava enquanto a cadência mudava, e da física sem suavização entre quadros. O maior salto lateral da câmera caiu de 78 mm para cerca de 1 mm por quadro.
+- A suspensão usa até 18 dos 20 cm na primeira parte da pista, e o garfo e a traseira se mexem no modelo.
+- O teste de freio mudou: dentro dos apoios a volta sem freio também gira, então lá passou a valer a derrapagem. Fora deles os limites são os mesmos.
+
 ## Gráficos
 
 Terra, casca, madeira, pedras, galhos e plantas partem de material escaneado do Poly Haven, de domínio público (CC0): `red_laterite_soil_stones`, `red_mud_stones`, `sparse_grass`, `forest_leaves_03`, `jolcham_oak_bark_01`, `hinoki_planks`, `rock_moss_set_02`, `root_cluster_01`, `dry_branches_medium_01`, `tree_small_02`, `island_tree_02`, `fern_02`, `shrub_02`, `grass_medium_01`, `grass_medium_02` e `weed_plant_02`. As árvores foram montadas para este jogo com fotos dos galhos escaneados.
@@ -95,11 +104,12 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Mesas, devagar e rápido | o voo muda com a velocidade |
 | Duplo 1 e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
 | Corredor estreito | passou sem queda |
-| Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em 106 s, com 1 queda |
+| Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em 109 s, com 1 queda |
 | Descida completa na simulação de física | 103 s sem queda; a run leva cerca de 112 s |
-| Quadros por segundo | 144 em quatro trechos; 99% dos quadros em até 7,1 ms |
+| Quadros por segundo, com o Minecraft aberto na mesma placa | jumpline 90, mata 96, corredor 118, descampado 109; 99% dos quadros em até 20,8, 14, 14 e 14 ms (meta: 16,8 ms); nitidez automática em 0,65, 0,65, 0,99 e 1 |
+| Quadros por segundo, gráficos leves | 114 a 144; 99% dos quadros em até 14 ms |
 
-As teclas foram apertadas por um roteiro, não por uma pessoa. Os 144 quadros por segundo são o limite da tela desta máquina e valem só para ela. O som não foi avaliado de ouvido. Os registros estão em `testes/`.
+As teclas foram apertadas por um roteiro, não por uma pessoa. Os quadros por segundo valem só para esta máquina, cuja tela limita em 144. O som não foi avaliado de ouvido. Os registros estão em `testes/`.
 
 ## Pendências
 
