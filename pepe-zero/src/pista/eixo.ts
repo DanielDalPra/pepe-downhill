@@ -46,7 +46,10 @@ const chave = (a: number, b: number) => (a + 500) * 4096 + b + 500;
 for (let i = 0; i < N; i++) { const k = chave(Math.floor(X[i] / CEL), Math.floor(Z[i] / CEL)); (grade.get(k) ?? grade.set(k, []).get(k)!).push(i); }
 export interface Proj { s: number; l: number; d: number; i: number }
 /** Ponto do eixo mais próximo (até ~20 m). dica limita a busca a uma vizinhança contínua. */
-export function projetar(x: number, z: number, dica?: number): Proj | null {
+let ux = NaN, uz = NaN, ur: Proj | null = null;
+/** Sem dica, repete a última resposta quando o ponto é o mesmo: a montagem pergunta várias vezes por vértice. */
+export function projetar(x: number, z: number, dica?: number): Proj | null { if (dica !== undefined) return busca(x, z, dica); if (x !== ux || z !== uz) { ur = busca(x, z); ux = x; uz = z; } return ur && { ...ur }; }
+function busca(x: number, z: number, dica?: number): Proj | null {
   let bi = -1, bd = 1e9;
   if (dica !== undefined) {
     const c = Math.round((dica - S0) / PASSO);

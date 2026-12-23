@@ -59,3 +59,5 @@ export function tecido(cor: string) {
   for (let i = 0; i < 14; i++) { g.strokeStyle = 'rgba(70,45,25,.035)'; g.lineWidth = 2 + R() * 6; g.beginPath(); g.moveTo(R() * 256, R() * 256); g.lineTo(R() * 256, R() * 256); g.stroke(); }
   return final(c);
 }
+/** Relevo da trama grossa dos panos, com vincos. */
+export function trama() { const c = tela(256), g = c.getContext('2d')!, R = sorteio(61); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 3) for (let x = 0; x < 256; x += 3) { const v = 90 + ((x / 3 + y / 3) % 2) * 60 + R() * 60; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 3, 3); } for (let i = 0; i < 10; i++) { const r = 20 + R() * 40; lad(c, R() * 256, R() * 256, r, g => { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(230,230,230,.35)'); q.addColorStop(1, 'rgba(230,230,230,0)'); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r); }); } return final(c, true, false); }

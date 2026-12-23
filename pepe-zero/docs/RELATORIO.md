@@ -21,7 +21,7 @@ As comparações lado a lado com a run têm quadros de terceiros e por isso não
 | Run de João Hodecker, 124 s | Arquivo aberto. Quadros vistos a cada 2 s no percurso todo e a 4 por segundo nos trechos críticos. Áudio transcrito por software: só uma saudação que cita a pista do JASC 2025 em Chapecó. |
 | Trackwalk do Vini após chuva, 645 s | Arquivo aberto e quadros vistos em folhas de contato. A transcrição automática não achou fala útil. |
 | Perseguição ao Romeu, 40 s | Arquivo aberto e quadros vistos. Cobre do Duplo 2 ao fim do descampado, com cenas do Duplo 1. |
-| Obras finalizadas | Não inspecionado. O download local está incompleto. |
+| Obras finalizadas, 452 s | Arquivo aberto em nove pontos até 440 s, apesar da extensão de download interrompido. Serviu de referência para cor da terra, folhas no chão e mata. Não foi assistido inteiro. |
 | Documentos históricos | Lidos. Valem as correções de Daniel; os 590 m não foram usados. |
 
 Cada observação está em [evidencias.csv](evidencias.csv), com tempo, quadro, confiança e dúvida.
@@ -72,6 +72,16 @@ Na versão atual, em 78 freadas longas em curva ao longo da pista, metade girou 
 
 O trackwalk mostra terra lavada, lonas nos apoios e fita de isolamento. Esses danos não entraram no modelo, que segue a run. Carros, motos e pessoas do dia do evento também ficaram fora.
 
+## Gráficos
+
+Terra, casca, madeira, pedras, galhos e plantas partem de material escaneado do Poly Haven, de domínio público (CC0): `red_laterite_soil_stones`, `red_mud_stones`, `sparse_grass`, `forest_leaves_03`, `jolcham_oak_bark_01`, `hinoki_planks`, `rock_moss_set_02`, `root_cluster_01`, `dry_branches_medium_01`, `tree_small_02`, `island_tree_02`, `fern_02`, `shrub_02`, `grass_medium_01`, `grass_medium_02` e `weed_plant_02`. As árvores foram montadas para este jogo com fotos dos galhos escaneados.
+
+A cor da terra, da grama e do tapete foi ajustada medindo quadros da run entre 9 e 30 s. O barro rachado antes do Duplo 1, as laterais úmidas e a faixa gasta no centro também vêm dela. Nenhum quadro de vídeo entrou no repositório.
+
+`ferramentas/preparar.mjs` e `ferramentas/texturas.py` geram `public/arte/` (6,6 MB) a partir dos originais, que ficam fora do Git.
+
+Diferenças que ainda se veem: a mata ao fundo é menos fechada e mais clara que a real, a grama é mais uniforme e o tapete não tem as manchas e dobras. Carros e tendas do evento ficaram de fora.
+
 ## O que foi testado
 
 Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
@@ -95,5 +105,6 @@ As teclas foram apertadas por um roteiro, não por uma pessoa. Os 144 quadros po
 
 1. Daniel testar a nova bike e dizer o que ainda falta.
 2. Uma medida real para corrigir a escala. O comprimento da pista num registro de GPS basta.
-3. Baixar de novo o vídeo das obras e conferir a época.
+3. Assistir ao vídeo das obras inteiro e conferir a época.
+5. Daniel comparar o visual do gate até a curva 1 com a run. O resto da pista já usa o mesmo material, mas ainda não foi ajustado quadro a quadro.
 4. Casar as pedras dos rock gardens uma a uma com o trackwalk.

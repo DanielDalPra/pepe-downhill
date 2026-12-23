@@ -34,6 +34,10 @@ O menu tem freio assistido, câmera estabilizada e som. Os recordes ficam no nav
 - `dados/eixo.json`: traçado medido na run.
 - `npm run planta` redesenha `docs/planta.svg` e `docs/perfil.svg`.
 
+## Gráficos
+
+O jogo baixa a nitidez sozinho se a placa de vídeo não acompanhar. Para computador fraco, marque **Gráficos leves** no menu. A arte já vem pronta em `public/arte/`; os originais são do Poly Haven (CC0) e estão listados no relatório.
+
 ## Testes
 
 - `npm run teste`: física, colisão, sentido das curvas e descida completa, sem navegador.
