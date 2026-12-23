@@ -68,14 +68,15 @@ export class Terreno {
   /** Relevo de base: planos locais do eixo combinados por distância. As travessias do descampado fecham a encosta sozinhas. */
   private natural() {
     const D = 2; this.nw = (this.maxX - this.minX) / D + 3; this.nh = (this.maxZ - this.minZ) / D + 3; this.nat = new Float32Array(this.nw * this.nh);
-    const pas = 6;
+    const pas = 6, f = 45, KX: number[] = [], KZ: number[] = [], KS: number[] = [], KC: number[] = [], KY: number[] = [], KG: number[] = [], KL: number[] = []; for (let k = 0; k < N; k += pas) { KX.push(X[k]); KZ.push(Z[k]); KS.push(Math.sin(RUMO[k])); KC.push(Math.cos(RUMO[k])); KY.push(Y[k]); KG.push(GR[k] * f); KL.push(LAT[k] * f); }
+    const nk = KX.length;
     for (let j = 0; j < this.nh; j++) for (let i = 0; i < this.nw; i++) {
       const x = this.minX + (i - 1) * D, z = this.minZ + (j - 1) * D; let W = 0, H = 0, md = 1e9;
-      for (let k = 0; k < N; k += pas) {
-        const dx = x - X[k], dz = z - Z[k], d2 = dx * dx + dz * dz; if (d2 < md) md = d2;
-        const w = 1 / ((d2 + 6) * (d2 + 6)); const sh = Math.sin(RUMO[k]), ch = Math.cos(RUMO[k]);
-        const f = 45, ao = dx * sh - dz * ch, l = dx * ch + dz * sh;
-        H += w * (Y[k] - GR[k] * f * Math.tanh(ao / f) + LAT[k] * f * Math.tanh(l / f)); W += w;
+      for (let k = 0; k < nk; k++) {
+        const dx = x - KX[k], dz = z - KZ[k], d2 = dx * dx + dz * dz; if (d2 < md) md = d2;
+        const w = 1 / ((d2 + 6) * (d2 + 6)); const sh = KS[k], ch = KC[k];
+        const ao = dx * sh - dz * ch, l = dx * ch + dz * sh;
+        H += w * (KY[k] - KG[k] * Math.tanh(ao / f) + KL[k] * Math.tanh(l / f)); W += w;
       }
       const d = Math.sqrt(md), am = suave(4, 40, d);
       this.nat[j * this.nw + i] = H / W + am * (ruido(x / 23, z / 23) * 1.1 + ruido(x / 60 + 9, z / 60) * 2.5) + suave(2, 8, d) * ruido(x / 5, z / 5) * .12;

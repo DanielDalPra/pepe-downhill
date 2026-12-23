@@ -88,7 +88,7 @@ export const marcos: Marco[] = [
   {k:'arbusto',t:41.25,l:3.4,r:.9},{k:'tronco',t:43.4,l:3,r:.34,cor:'claro',incl:.04},{k:'tronco',t:42.9,l:-3.6,r:.16,cor:'escuro'},
   {k:'pedra',t:43.0,l:-2.1,r:.4,h:.4,musgo:1},{k:'pedra',t:43.75,l:-1.75,r:.38,h:.42,musgo:1},
   // tronco em V antes do duplo 2
-  {k:'tronco',t:45.15,l:1.95,r:.23,cor:'claro',incl:-.05},{k:'tronco',t:45.2,l:2.35,r:.25,cor:'claro',incl:.2},{k:'raiz',t:45.15,l:1.2,r:.05,h:1.6},
+  {k:'tronco',t:45.15,l:1.95,r:.14,cor:'claro',incl:-.05},{k:'tronco',t:45.2,l:2.35,r:.15,cor:'claro',incl:.2},{k:'raiz',t:45.15,l:1.2,r:.05,h:1.6},
   {k:'tronco',t:47.35,l:2.9,r:.08,cor:'claro'},{k:'tronco',t:47.0,l:3.8,r:.14,cor:'claro'},{k:'tronco',t:46.3,l:-2.3,r:.06,cor:'escuro'},
   {k:'tronco',t:51.1,l:2.7,r:.1,cor:'claro',incl:.1},{k:'tronco',t:51.5,l:3.4,r:.13,cor:'escuro'},{k:'tronco',t:51.3,l:4.2,r:.14,cor:'escuro'},
   // rock garden 1
@@ -113,7 +113,7 @@ export const marcos: Marco[] = [
   {k:'pedra',t:91.05,l:1.6,r:.55,h:.35},{k:'pedra',t:91.15,l:-.55,r:.27,h:.16},{k:'pedra',t:91.1,l:-1.25,r:.33,h:.26},{k:'pedra',t:91.35,l:-1.3,r:.36,h:.3},{k:'laje',t:91.3,l:.2,r:.4,h:.09},{k:'pedra',t:91.95,l:1.7,r:.34,h:.26},{k:'arbusto',t:93.0,l:2.3,r:.9},
   {k:'pedra',t:95.2,l:-1.9,r:.42,h:.45},{k:'pedra',t:99.35,l:2.3,r:.3,h:.28},{k:'pedra',t:98.8,l:-2.3,r:.32,h:.25},{k:'tronco',t:104.2,l:-6.5,r:.24,cor:'escuro'},{k:'pedra',t:105.4,l:-1.7,r:.3,h:.3},
   {k:'toco',t:105.9,l:-1.55,r:.16,h:.35},{k:'toco',t:106.15,l:-1.5,r:.15,h:.35},{k:'toco',t:106.0,l:1.5,r:.15,h:.35},{k:'toco',t:106.25,l:1.45,r:.15,h:.35},
-  {k:'tronco',t:45.04,l:1.67,r:.21,cor:'claro',incl:-.105},{k:'tronco',t:45.06,l:1.78,r:.19,cor:'claro',incl:.23},
+  {k:'tronco',t:45.04,l:1.67,r:.12,cor:'claro',incl:-.105},{k:'tronco',t:45.06,l:1.78,r:.11,cor:'claro',incl:.23},
   {k:'poste',t:120.05,l:-1.9},{k:'poste',t:120.25,l:2},{k:'poste',t:119.7,l:4.5},{k:'poste',t:119.8,l:-4.6},
 ];
 
