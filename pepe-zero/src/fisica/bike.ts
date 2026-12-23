@@ -41,7 +41,7 @@ export class Bike {
     if (c.pedal) this.fase += DT * Math.min(11, 3 + v * .8);
     // ângulo entre para onde a bike aponta e para onde ela vai
     const lado = this.vx * cy + this.vz * sy - this.wy * MEIO /* a roda de trás segue a linha, quem abre é a frente */, frente = this.vx * sy - this.vz * cy, beta = v > 1 ? Math.atan2(lado, Math.abs(frente)) : 0;
-    let fx = 0, fy = -M * G, fz = 0, tp = 0, contatos = 0, pico = 0, longo = 0, inclina = 0; this.derrapa = 0;
+    let fx = 0, fy = -M * G, fz = 0, tp = 0, contatos = 0, pico = 0, longo = 0, inclina = 0; const lp = this.ladoApoio(this.proj); this.derrapa = 0;
     const ar = .28 * this.vel; fx -= ar * this.vx; fy -= ar * this.vy; fz -= ar * this.vz;
     for (const k of [1, -1] as const) {
       const w = k === 1 ? this.frente : this.tras, px = this.x + sy * cp * MEIO * k, pz = this.z - cy * cp * MEIO * k, py = this.y + sp * MEIO * k - CURSO;
@@ -66,7 +66,7 @@ export class Bike {
       const sobra = Math.max(.3 * lim, Math.sqrt(Math.max(0, lim * lim - Fl * Fl))); Ff = Math.max(-sobra, Math.min(sobra, Ff)); const tot = Math.hypot(Fl, Ff); if (tot > lim) { Fl *= lim / tot; Ff *= lim / tot; }
       if (Math.abs(vl) > .7) this.derrapa = Math.max(this.derrapa, Math.min(1, Math.abs(vl) / 2)); longo += Ff;
       fx += N * n[0] + Fl * rx + Ff * ax; fy += N * n[1] + Fl * ry + Ff * ay; fz += N * n[2] + Fl * rz + Ff * az;
-      inclina += (n[0] * cy + n[2] * sy) / n[1] / 2;
+      if (lp) inclina += this.parede(px, pz, cy, sy) / 2;
       // braço da mola: normal da rampa projetada no plano da bike
       const nf = n[0] * sy - n[2] * cy; tp += N * (n[1] * cp - nf * sp) * MEIO * k;
       w.giro += vf * DT / RAIO;
@@ -77,7 +77,7 @@ export class Bike {
     // O piloto cuida do rumo: a direção pede um giro e o corpo realinha a bike quando ela sai de lado. Freio e pedrinha não torcem a bike.
     const alinhar = Math.sign(beta) * Math.max(0, Math.abs(beta) - .03) * (contatos ? 5 : 2.5), giro = contatos ? frente * Math.tan(this.guidao) / ENTRE : c.direcao * .3;
     // Curva com apoio: a parede inclinada empurra para dentro e a bike vira junto, mesmo sem esterçar. Fora dos apoios nada muda.
-    const lp = contatos ? this.ladoApoio(this.proj) : 0, banco = lp && Math.sign(inclina) === -lp ? Math.max(-1, Math.min(1, inclina)) : 0; this.apoiado += (banco - this.apoiado) * Math.min(1, DT * 10);
+    const banco = contatos && lp && Math.sign(inclina) === -lp ? Math.max(-1, Math.min(1, inclina)) : 0; this.apoiado += (banco - this.apoiado) * Math.min(1, DT * 10);
     const embala = contatos ? G * this.apoiado / Math.max(v, 6) * Math.max(0, Math.min(1, (v - 2) / 4)) * (1 - .75 * this.freando) : 0;
     this.wy += (giro + embala + alinhar - this.wy) * Math.min(1, DT * (contatos ? 11 : 2.2)); this.along += (longo / M - this.along) * Math.min(1, DT * 10);
     this.vx += fx / M * DT; this.vy += fy / M * DT; this.vz += fz / M * DT;
@@ -102,6 +102,8 @@ export class Bike {
     let alvo = 0, r = 14; if (!contatos) { const h = Math.max(0, this.y - CURSO - this.t.chao(this.x, this.z, this.proj)), cai = (this.vy + Math.sqrt(this.vy * this.vy + 2 * G * h)) / G, voo = this.noAr + cai, grande = Math.max(0, Math.min(1, (voo - .4) / .25)) * Math.min(1, v / 6); r = cai < .26 ? 11 : 6.5; if (cai >= .26) alvo = c.direcao * .85 * grande; }
     this.whip += (alvo - this.whip) * Math.min(1, DT * r);
   }
+  /** Inclinação lateral da terra sob a roda. Pedra encostada na curva não conta: a face dela não é parede de apoio. */
+  private parede(x: number, z: number, cy: number, sy: number) { const e = .15, k = 1 / (2 * e); let gx = (this.t.malha(x + e, z) - this.t.malha(x - e, z)) * k, gz = (this.t.malha(x, z + e) - this.t.malha(x, z - e)) * k; const m = Math.hypot(gx, gz); if (m > 1.3) { gx *= 1.3 / m; gz *= 1.3 / m; } return -(gx * cy + gz * sy); }
   private ladoApoio(p: Proj): number { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b && p.l * q.o.lado > 0) return q.o.lado; return 0; }
   /** Ponto de volta nunca fica em cima de salto, dentro de vão ou colado na rampa. Antes de duplo sobra embalo para passar o vão. */
   private plano(s: number) { return !this.t.pecas.some(q => (q.o.tipo === 'duplo' || q.o.tipo === 'mesa' || q.o.tipo === 'degrau' || (q.o.tipo === 'rolo' && q.o.h > .5)) && s > q.a - (q.o.tipo === 'duplo' ? 16 : 2.5) && s < q.b + .5); }
