@@ -1,4 +1,4 @@
-import { ajusteT, gate, largura, lateral, marcos, mata, muros, obstaculos, type Obstaculo, type Variantes } from './dados';
+import { ajusteT, gate, largura, lateral, marcos, mata, muros, obstaculos, type Obstaculo } from './dados';
 import { em, N, PASSO, ponto, projetar, RUMO, S0, S1, sDeT as sDoVideo, TT, X, Y, Z, type Proj } from './eixo';
 
 /** Posição de uma peça anotada no tempo do vídeo. */
@@ -26,8 +26,8 @@ export class Terreno {
   blocos = new Map<number, Bloco>();
   private nat!: Float32Array; private nw = 0; private nh = 0;
   private porBloco = new Map<number, Solido[]>(); private troncoBloco = new Map<number, Tronco[]>();
-  constructor(public variantes: Variantes) {
-    for (const o of obstaculos(variantes)) {
+  constructor() {
+    for (const o of obstaculos()) {
       if (o.tipo === 'apoio') { const a = sDaPeca(o.t0), b = sDaPeca(o.t1); this.pecas.push({ o, a, b, s: a, s1: b }); continue; }
       const s = sDaPeca(o.t); let a = s, b = s;
       if (o.tipo === 'mesa') { a -= o.subida; b += o.topo + o.descida; }
@@ -136,11 +136,10 @@ export class Terreno {
     for (const w of muros) { const a = sDaPeca(w.t0), b = sDaPeca(w.t1); for (let c = 0; c < w.camadas; c++) for (let s = a + c * .12; s < b; s += w.r * (1.55 + R() * .35)) this.pedra(s, w.l + (R() - .5) * .16 + Math.sign(w.l) * c * .13, w.r * (.85 + R() * .4), w.r * (1 + R() * .5), false, w.musgo * (.5 + R() * .7), R() * 6.3, .75 + R() * .3, c * w.r * .75); }
     // pedras miúdas que enchem os rock gardens; o vídeo mostra a densidade, não a posição de cada uma
     for (const [t0, t1, n] of [[55.6, 57.9, 60], [58.2, 59.4, 26], [61.4, 62.4, 14], [64.9, 65.9, 14], [76.9, 79.4, 64]]) for (let i = 0; i < n; i++) { const s = mix(sDaPeca(t0), sDaPeca(t1), R()), w = this.larg(s) / 2, u = R() + R() - 1, l = u * (w + .5), r = .07 + R() * .1 + Math.abs(u) * .06; this.pedra(s, l, r, r * (.45 + R() * .3), false, Math.abs(u) * R(), R() * 6.3, .7 + R() * .3); }
-    // tabuados: gate e ponte do duplo 1. Superfícies de colisão = tábuas desenhadas.
+    // tabuados: plataforma e rampa do gate. Superfícies de colisão = tábuas desenhadas.
     const g = gate, y0 = ponto(0).y + g.altura;
     this.tabuados.push({ s0: -g.plataforma, s1: 0, l0: -1.35, l1: -1.35 + g.largura, y0, y1: y0 });
     const fim = ponto(g.rampa); this.tabuados.push({ s0: 0, s1: g.rampa, l0: -g.largRampa / 2, l1: g.largRampa / 2, y0, y1: this.malha(fim.x, fim.z) + .03 });
-    for (const p of this.pecas) if (p.o.tipo === 'duplo' && p.o.tabuas) { const A = ponto(p.s - .1), B = ponto(p.s + p.o.vao + .25); this.tabuados.push({ s0: p.s - .1, s1: p.s + p.o.vao + .25, l0: -p.o.larg / 2, l1: p.o.larg / 2, y0: this.malha(A.x, A.z) + .08, y1: this.malha(B.x, B.z) + .06 }); }
   }
   alturaPedra(o: Solido, x: number, z: number): number {
     const c = Math.cos(o.rot), n = Math.sin(o.rot), dx = x - o.x, dz = z - o.z, a = (dx * c + dz * n) / o.rx, b = (-dx * n + dz * c) / (o.rx * o.alonga), r2 = a * a + b * b;

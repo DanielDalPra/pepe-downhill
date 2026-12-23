@@ -10,6 +10,7 @@ O jogo vai do gate à estrada de terra, com 1.023 m de pista e 110 m de desníve
 ![Curva 1](capturas/curva-1.jpg)
 ![Rock garden 1](capturas/rock-garden-1.jpg)
 ![Maior apoio do descampado](capturas/maior-apoio.jpg)
+![Vista do piloto](capturas/bike.jpg)
 
 As comparações lado a lado com a run têm quadros de terceiros e por isso não estão no repositório. Ficam no pacote local, em `midia/analise/comparacao-1.jpg` a `comparacao-3.jpg`, com 20 posições.
 
@@ -51,7 +52,20 @@ Cada observação está em [evidencias.csv](evidencias.csv), com tempo, quadro, 
 | Duplo 1 | duplo | vão coberto por tábuas na run, aberto na perseguição ao Romeu |
 | Fim da jumpline | três mesas e bump baixo | três mesas, o bump baixo com tapete aos 17,9 s e, aos 22,9 s, um morro sem tapete |
 
-Daniel confirmou em 22/12/2026 que a peça dos 17,9 s é o bump baixo. No jogo o Duplo 1 tem tábuas, e o menu permite abri-lo.
+Daniel confirmou em 22/12/2026 que a peça dos 17,9 s é o bump baixo. No mesmo dia ele escolheu o Duplo 1 sem tábuas, e o vão ficou aberto. As comparações locais do trecho de 29 s foram feitas antes disso e ainda mostram as tábuas.
+
+## Bike
+
+Daniel achou a primeira versão sem aderência, aceleração e freio. Medidas na reta depois da jumpline, antes e depois do ajuste:
+
+| Medida | Antes | Agora |
+|---|---|---|
+| 0 a 25 km/h | 4,3 s | 2,0 s |
+| Frear de 32 km/h até parar | 8,3 m | 4,3 m |
+| Giro em 0,7 s a 18 km/h | 59° | 79° |
+| Giro em 0,7 s a 29 km/h | 40° | 49° |
+
+Os valores buscam resposta boa no teclado e não foram medidos numa bike real. A freada é mais forte que a de uma bike de verdade. O modelo 3D segue o que a run mostra: guidão bronze, hastes douradas, para-lama preto, cabos à frente da mesa e pneu com cravos. As partes que o vídeo não mostra, como balança e amortecedor, são desenho próprio.
 
 ## Chuva e época
 
@@ -67,18 +81,18 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Voltar com T depois de parar num vão | deixa seguir em todos os saltos e degraus; antes desta correção a volta podia cair dentro do vão do Duplo 2 |
 | Curva 1 com A e com D | gira para o lado certo |
 | Segurar só W | sai da pista antes da curva 1 |
-| Mesas e Duplo 1 com tábuas, devagar e rápido | o voo muda com a velocidade |
-| Duplo 1 aberto e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
+| Mesas, devagar e rápido | o voo muda com a velocidade |
+| Duplo 1 e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
 | Corredor estreito | passou sem queda |
-| Descida completa por teclado, com freio assistido | três seguidas até a estrada, de 131 a 136 s, com 1 ou 2 quedas cada |
-| Descida completa na simulação de física | 113 s sem queda; a run leva cerca de 112 s |
+| Descida completa por teclado, com freio assistido | três até a estrada, de 103 a 118 s, com 0, 1 e 2 quedas |
+| Descida completa na simulação de física | 102 s sem queda; a run leva cerca de 112 s |
 | Quadros por segundo | 144 em quatro trechos; 99% dos quadros em até 7,1 ms |
 
 As teclas foram apertadas por um roteiro, não por uma pessoa. Os 144 quadros por segundo são o limite da tela desta máquina e valem só para ela. O som não foi avaliado de ouvido. Os registros estão em `testes/`.
 
 ## Pendências
 
-1. Confirmar com Daniel se o Duplo 1 fica com tábuas ou aberto.
+1. Daniel testar a nova bike e dizer o que ainda falta.
 2. Uma medida real para corrigir a escala. O comprimento da pista num registro de GPS basta.
 3. Baixar de novo o vídeo das obras e conferir a época.
 4. Casar as pedras dos rock gardens uma a uma com o trackwalk.

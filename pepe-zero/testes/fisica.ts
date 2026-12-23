@@ -1,14 +1,13 @@
 import { writeFileSync } from 'node:fs';
 import { sDaPeca, Terreno } from '../src/pista/terreno';
-import { variantesPadrao } from '../src/pista/dados';
-import { Bike, DT, freioAssistido, type Comando } from '../src/fisica/bike';
+import { Bike, DT, LATERAL, freioAssistido, type Comando } from '../src/fisica/bike';
 import { ponto, sDeT, tDeS } from '../src/pista/eixo';
 let falhas = 0; const linhas: string[] = [];
 const ok = (n: string, c: boolean, d = '') => { const l = `${c ? 'ok   ' : 'FALHA'} ${n}${d ? ' | ' + d : ''}`; console.log(l); linhas.push(l); if (!c) falhas++; };
-let a = performance.now(); const T = new Terreno(variantesPadrao); console.log('terreno', Math.round(performance.now() - a), 'ms');
+let a = performance.now(); const T = new Terreno(); console.log('terreno', Math.round(performance.now() - a), 'ms');
 const sim = (b: Bike, cmd: (b: Bike, t: number) => Comando, dur: number, fim: (b: Bike) => boolean = () => false) => { let t = 0; for (; t < dur; t += DT) { b.passo(cmd(b, t)); if (b.queda || fim(b)) break; } return t; };
 /** Piloto de teste (não vai para o jogo): mira um ponto à frente. */
-export const piloto = (lTeste = 0, vmax = 99) => (b: Bike): Comando => { const d = 2.2 + b.vel * .42, p = ponto(b.proj.s + d, lTeste), al = Math.atan2(p.x - b.x, -(p.z - b.z)) - b.yaw, e = Math.atan2(Math.sin(al), Math.cos(al)), del = Math.atan(2 * 1.22 * Math.sin(e) / d), m = Math.min(.62, Math.atan(1.22 * 11.5 / Math.max(b.vel ** 2, 4))); return { pedal: b.vel < vmax ? 1 : 0, direcao: Math.max(-1, Math.min(1, del / m)), freio: Math.max(freioAssistido(b), b.vel > vmax ? .6 : 0) }; };
+export const piloto = (lTeste = 0, vmax = 99) => (b: Bike): Comando => { const d = 2.2 + b.vel * .42, p = ponto(b.proj.s + d, lTeste), al = Math.atan2(p.x - b.x, -(p.z - b.z)) - b.yaw, e = Math.atan2(Math.sin(al), Math.cos(al)), del = Math.atan(2 * 1.22 * Math.sin(e) / d), m = Math.min(.62, Math.atan(1.22 * LATERAL / Math.max(b.vel ** 2, 4))); return { pedal: b.vel < vmax ? 1 : 0, direcao: Math.max(-1, Math.min(1, del / m)), freio: Math.max(freioAssistido(b), b.vel > vmax ? .6 : 0) }; };
 
 // 1. malha e colisão
 { let m = 0; for (let s = 6; s < 1000; s += .37) { const p = ponto(s, Math.sin(s) * 1.2); m = Math.max(m, Math.abs(T.malha(p.x, p.z) - T.bruta(p.x, p.z))); } ok('malha acompanha a superfície analítica no leito', m < .2, `erro máx ${m.toFixed(3)} m`); }
@@ -19,13 +18,16 @@ export const piloto = (lTeste = 0, vmax = 99) => (b: Bike): Comando => { const d
 { const b = new Bike(T); b.por(150); b.t; const y = b.y; sim(b, () => ({ pedal: 0, direcao: 0, freio: 1 }), 1.5); ok('parado com freio, suspensão assenta', Math.abs(b.y - y) < .12 && !b.queda, `dy ${(b.y - y).toFixed(3)}`); }
 // 4. esterço nos dois sentidos
 for (const d of [-1, 1]) { const b = new Bike(T); b.por(sDeT(20.3), 6); const h = b.yaw; sim(b, () => ({ pedal: 0, direcao: d, freio: 0 }), .5); ok(`esterço ${d > 0 ? 'direita' : 'esquerda'}`, Math.sign(b.yaw - h) === d, `${((b.yaw - h) * 57.3).toFixed(0)}°`); }
+// 4b. resposta da bike em terra
+{ const reta = sDeT(20.3), b = new Bike(T); b.por(reta, 0); const t = sim(b, piloto(0, 99), 6, b => b.vel >= 7); ok('arranca de 0 a 25 km/h em menos de 2,2 s', t < 2.2, `${t.toFixed(2)} s`); }
+{ const b = new Bike(T); b.por(sDeT(20.3), 9); const s = b.proj.s, t = sim(b, () => ({ pedal: 0, direcao: 0, freio: 1 }), 4, b => b.vel < .4); ok('freia de 32 km/h em menos de 7 m', b.proj.s - s < 7 && !b.queda, `${(b.proj.s - s).toFixed(1)} m, ${t.toFixed(2)} s`); }
+for (const v of [5, 8]) { const b = new Bike(T); b.por(sDeT(20.3), v); let esc = 0; /* na roda de trás, que não esterça */ sim(b, () => ({ pedal: 0, direcao: 1, freio: 0 }), .7, b => { const m = Math.hypot(b.vx, b.vz); if (!b.noAr) esc = Math.max(esc, Math.abs(Math.asin((b.vx * Math.cos(b.yaw) + b.vz * Math.sin(b.yaw) - b.wy * .61) / Math.max(m, .1)))); return false; }); ok(`curva no limite a ${v} m/s sem sair de lado`, esc * 57.3 < 12, `maior ângulo de escorregamento ${(esc * 57.3).toFixed(1)}°`); }
 // 5. cada salto em duas velocidades
-const T2 = new Terreno({ duplo1Aberto: true });
-for (const [nome, t, l, lento, rapido] of [['Mesa 1', 12.35, 0, 5, 10], ['Mesa 2', 14.15, 0, 5, 10], ['Mesa 3', 16.05, 0, 5, 10], ['Duplo 1 aberto', 29.2, 0, 5, 9.5], ['Mesa isolada', 41.2, 0, 6, 12], ['Duplo 2', 46, 1, 5, 9.5], ['Rampa cinza', 106.1, 0, 5, 9]] as const) {
-  const r = [lento, rapido].map(v => { const b = new Bike(T2); b.por(sDaPeca(t) - (nome === 'Mesa isolada' ? 9 : 5.2), v, l); sim(b, piloto(l, v), 2.2); const s0 = sDaPeca(t), f = b.voos.filter(q => q.s > s0 - 3 && q.s < s0 + 3).sort((x, y) => y.dist - x.dist)[0]; return { d: f?.dist ?? 0, t: f?.t ?? 0, q: b.queda, imp: b.impacto }; });
+for (const [nome, t, l, lento, rapido] of [['Mesa 1', 12.35, 0, 5, 10], ['Mesa 2', 14.15, 0, 5, 10], ['Mesa 3', 16.05, 0, 5, 10], ['Duplo 1', 29.2, 0, 5, 9.5], ['Mesa isolada', 41.2, 0, 6, 12], ['Duplo 2', 46, 1, 5, 9.5], ['Rampa cinza', 106.1, 0, 5, 9]] as const) {
+  const r = [lento, rapido].map(v => { const b = new Bike(T); b.por(sDaPeca(t) - (nome === 'Mesa isolada' ? 9 : 5.2), v, l); sim(b, piloto(l, v), 2.2); const s0 = sDaPeca(t), f = b.voos.filter(q => q.s > s0 - 3 && q.s < s0 + 3).sort((x, y) => y.dist - x.dist)[0]; return { d: f?.dist ?? 0, t: f?.t ?? 0, q: b.queda, imp: b.impacto }; });
   ok(`${nome}: voo depende da velocidade`, r[1].d > r[0].d + .8, r.map((x, i) => `${[lento, rapido][i]} m/s → ${x.d.toFixed(1)} m, ${x.t.toFixed(2)} s ${x.q}`).join('  '));
 }
-for (const [nome, t, l, vao] of [['Duplo 1 aberto', 29.2, 0, 4.4], ['Duplo 2', 46, 1, 3.6]] as const) { const [curto, longo] = [7, 11].map(v => { const b = new Bike(T2); b.por(sDaPeca(t) - 5.2, v, l); sim(b, b => ({ ...piloto(l, v)(b), freio: 0 }), 2); return { d: Math.max(0, ...b.voos.map(q => q.dist)), q: b.queda }; }); ok(`${nome}: curto a 7 m/s, passa o vão a 11 m/s`, curto.d < vao && longo.d > vao && !longo.q, `vão ${vao} m, ${curto.d.toFixed(1)} m ${curto.q}, ${longo.d.toFixed(1)} m`); }
+for (const [nome, t, l, vao] of [['Duplo 1', 29.2, 0, 4.4], ['Duplo 2', 46, 1, 3.6]] as const) { const [curto, longo] = [7, 11].map(v => { const b = new Bike(T); b.por(sDaPeca(t) - 5.2, v, l); sim(b, b => ({ ...piloto(l, v)(b), freio: 0 }), 2); return { d: Math.max(0, ...b.voos.map(q => q.dist)), q: b.queda }; }); ok(`${nome}: curto a 7 m/s, passa o vão a 11 m/s`, curto.d < vao && longo.d > vao && !longo.q, `vão ${vao} m, ${curto.d.toFixed(1)} m ${curto.q}, ${longo.d.toFixed(1)} m`); }
 // 6. só W
 { const b = new Bike(T); let fora = -1; sim(b, b => { if (fora < 0 && b.proj.s > 5 && Math.abs(b.proj.l) > T.larg(b.proj.s) / 2 + .8 && !b.noAr) fora = b.proj.s; return { pedal: 1, direcao: 0, freio: 0 }; }, 60); ok('segurando só W sai da linha', fora > 0 && fora < sDeT(29), `sai em t≈${tDeS(fora).toFixed(1)} do vídeo, fim: ${b.queda || 'parou'}`); }
 // 6b. ponto seguro: de qualquer ponto de volta dá para seguir, inclusive depois de parar no vão

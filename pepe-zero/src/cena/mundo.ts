@@ -61,11 +61,11 @@ export class Mundo {
   private madeira() {
     const tx = Tx.madeira(); const tons = [0xfff4ea, 0xf0dccb, 0xfbe9da, 0xe6cfba].map(c => new THREE.MeshLambertMaterial({ map: tx, color: c })); const R = sorteio(9);
     this.t.tabuados.forEach((tb, k) => {
-      const ponte = k >= 2, L = tb.s1 - tb.s0, g = new THREE.Group(), passo = ponte ? .3 : .19, larg = ponte ? .2 : .183, inc = Math.atan2(tb.y1 - tb.y0, L);
+      const L = tb.s1 - tb.s0, g = new THREE.Group(), passo = .19, larg = .183, inc = Math.atan2(tb.y1 - tb.y0, L);
       if (k === 0) { // plataforma: tábuas no sentido da descida, como no vídeo
         const W = tb.l1 - tb.l0, n = Math.round(W / .2), c = ponto((tb.s0 + tb.s1) / 2); g.position.set(c.x, tb.y0, c.z); g.rotation.y = -c.h;
         for (let i = 0; i < n; i++) this.caixa(g, tons[Math.floor(R() * 4)], .194, .04, L, tb.l0 + (i + .5) * W / n, -.02, 0);
-      } else for (let s = tb.s0 + passo / 2; s < tb.s1; s += passo) { const f = (s - tb.s0) / L, c = ponto(s); const o = this.caixa(g, tons[Math.floor(R() * 4)], tb.l1 - tb.l0 + (ponte ? (R() - .5) * .12 : 0), .035, larg, c.x, tb.y0 + (tb.y1 - tb.y0) * f - .0175, c.z); o.rotation.order = 'YXZ'; o.rotation.set(inc, -c.h + (ponte ? (R() - .5) * .03 : 0), 0); }
+      } else for (let s = tb.s0 + passo / 2; s < tb.s1; s += passo) { const f = (s - tb.s0) / L, c = ponto(s); const o = this.caixa(g, tons[Math.floor(R() * 4)], tb.l1 - tb.l0, .035, larg, c.x, tb.y0 + (tb.y1 - tb.y0) * f - .0175, c.z); o.rotation.order = 'YXZ'; o.rotation.set(inc, -c.h, 0); }
       this.add(g);
     });
     // corrimãos, pilares, paletes e toras do gate

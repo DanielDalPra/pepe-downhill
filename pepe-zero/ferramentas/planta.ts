@@ -1,7 +1,7 @@
 // Desenha docs/planta.svg e docs/perfil.svg a partir de src/pista/dados.ts e dados/eixo.json. Edite os dados e rode: npm run planta
 import { writeFileSync } from 'node:fs';
-import { Terreno, sDaPeca } from '../src/pista/terreno'; import { muros, marcos, setores, tChegada, variantesPadrao } from '../src/pista/dados'; import { ponto, sDeT } from '../src/pista/eixo';
-const T = new Terreno(variantesPadrao), fim = sDeT(tChegada), n = (v: number) => v.toFixed(1), esc = (s: string) => s.replace(/&/g, '&amp;');
+import { Terreno, sDaPeca } from '../src/pista/terreno'; import { muros, marcos, setores, tChegada } from '../src/pista/dados'; import { ponto, sDeT } from '../src/pista/eixo';
+const T = new Terreno(), fim = sDeT(tChegada), n = (v: number) => v.toFixed(1), esc = (s: string) => s.replace(/&/g, '&amp;');
 const fonte = 'font-family="Segoe UI, Arial, sans-serif"';
 { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let s = -7; s < fim; s += 2) { const p = ponto(s); a = Math.min(a, p.x); b = Math.max(b, p.x); c = Math.min(c, p.z); d = Math.max(d, p.z); } a -= 75; b += 75; c -= 25; d += 40;
   const faixa = (s0: number, s1: number, l0: (s: number) => number, l1: (s: number) => number, cor: string, id = '') => { const e: string[] = [], f: string[] = []; for (let s = s0; s <= s1 + .01; s += Math.min(1, (s1 - s0) / 4)) { const p = ponto(s, l0(s)), q = ponto(s, l1(s)); e.push(`${n(p.x)},${n(p.z)}`); f.unshift(`${n(q.x)},${n(q.z)}`); } return `<polygon ${id ? `id="${id}" ` : ''}points="${[...e, ...f].join(' ')}" fill="${cor}"/>`; };

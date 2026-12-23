@@ -24,7 +24,7 @@ Abra http://127.0.0.1:5190. Depois da primeira vez, basta `npm run dev`.
 | T | voltar ao último ponto seguro |
 | Esc | pausar |
 
-O menu tem freio assistido, câmera estabilizada e som. Os recordes ficam no navegador, separados por modo e por variante da pista.
+O menu tem freio assistido, câmera estabilizada e som. Os recordes ficam no navegador, separados por modo.
 
 **Inspeção por setor:** abra "Inspecionar setor por setor" no menu. Setas ou A/D andam pela pista, W/S mudam a altura, V vê de cima e B começa a descer dali. A legenda mostra o segundo correspondente na run.
 
@@ -37,7 +37,7 @@ O menu tem freio assistido, câmera estabilizada e som. Os recordes ficam no nav
 ## Testes
 
 - `npm run teste`: física, colisão, sentido das curvas e descida completa, sem navegador.
-- `npm run jogar -- capturas basico`: joga pelo teclado no Chrome. Partes: `basico`, `saltos`, `variantes`, `descida` e `quadros`. Precisa do `npm run dev` ligado. Se o Chrome estiver em outro lugar, informe o caminho na variável `CHROME`.
+- `npm run jogar -- capturas basico`: joga pelo teclado no Chrome. Partes: `basico`, `saltos`, `descida` e `quadros`. Precisa do `npm run dev` ligado. Se o Chrome estiver em outro lugar, informe o caminho na variável `CHROME`.
 
 Os scripts Python em `ferramentas/` refazem a medição do vídeo e pedem `numpy`, `opencv-python-headless` e a run em MP4, que não está no repositório.
 

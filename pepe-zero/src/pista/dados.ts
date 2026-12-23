@@ -23,16 +23,13 @@ export const mata: Curva = [[9.4,0],[26,0],[27,.75],[29,.35],[33,.6],[37,.5],[40
 export type Obstaculo =
   | { tipo:'mesa'; nome:string; t:number; h:number; subida:number; topo:number; descida:number; larg:number; tapete?:'bege'|'cinza' }
   | { tipo:'rolo'; nome:string; t:number; h:number; comp:number; larg:number; tapete?:'bege'|'cinza' }
-  | { tipo:'duplo'; nome:string; t:number; h:number; subida:number; vao:number; fundo:number; descida:number; hRec:number; larg:number; l?:number; tabuas?:boolean }
+  | { tipo:'duplo'; nome:string; t:number; h:number; subida:number; vao:number; fundo:number; descida:number; hRec:number; larg:number; l?:number }
   | { tipo:'apoio'; nome:string; t0:number; t1:number; lado:1|-1; h:number; larg:number; lona?:boolean }
   | { tipo:'degrau'; nome:string; t:number; h:number }
   | { tipo:'monte'; nome:string; t:number; l:number; h:number; r:number };
 
-/** Variantes que dependem da resposta de Daniel. Ver docs/RELATORIO.md. */
-export interface Variantes { duplo1Aberto:boolean }
-export const variantesPadrao: Variantes = { duplo1Aberto:false };
 
-export function obstaculos(v: Variantes): Obstaculo[] {
+export function obstaculos(): Obstaculo[] {
   return [
     { tipo:'rolo', nome:'Lombada de terra depois do gate', t:11.2, h:.6, comp:5.5, larg:3.4 },
     { tipo:'mesa', nome:'Mesa 1', t:12.35, h:1.15, subida:3.4, topo:1.8, descida:4.2, larg:1.35, tapete:'bege' },
@@ -43,7 +40,7 @@ export function obstaculos(v: Variantes): Obstaculo[] {
     { tipo:'rolo', nome:'Morro de terra sem tapete', t:22.9, h:.8, comp:6.4, larg:2.4 },
     { tipo:'rolo', nome:'Última ondulação do campo', t:24.7, h:.35, comp:6, larg:2.8 },
     { tipo:'apoio', nome:'Curva 1', t0:26.9, t1:28.1, lado:-1, h:1.2, larg:2 },
-    { tipo:'duplo', nome:'Duplo 1', t:29.2, h:.75, subida:3.2, vao:4.4, fundo:.55, descida:4, hRec:.5, larg:1.7, tabuas:!v.duplo1Aberto },
+    { tipo:'duplo', nome:'Duplo 1', t:29.2, h:.75, subida:3.2, vao:4.4, fundo:.55, descida:4, hRec:.5, larg:1.7 },
     { tipo:'rolo', nome:'Bump leve A', t:31.3, h:.22, comp:5, larg:2.4 },
     { tipo:'rolo', nome:'Bump leve B', t:33.9, h:.3, comp:5, larg:2.6 },
     { tipo:'apoio', nome:'Apoio suave à direita', t0:34.3, t1:35.7, lado:-1, h:.55, larg:1.4 },

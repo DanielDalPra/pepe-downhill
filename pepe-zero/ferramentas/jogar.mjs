@@ -1,5 +1,5 @@
 // Joga pelo teclado no Chrome e confere o que o PROMPT pede. Uso: node ferramentas/jogar.mjs pasta parte
-// Partes: basico, saltos, variantes, descida, quadros. As quatro primeiras podem rodar juntas; quadros roda sozinha.
+// Partes: basico, saltos, descida, quadros. As três primeiras podem rodar juntas; quadros roda sozinha.
 // O roteiro escolhe as teclas olhando a posição da bike; o jogo só recebe keydown/keyup de verdade.
 import puppeteer from 'puppeteer-core'; import { mkdirSync, writeFileSync } from 'node:fs';
 const dir = process.argv[2] ?? 'capturas', parte = process.argv[3] ?? 'basico', url = 'http://127.0.0.1:5190/', L = []; mkdirSync(dir, { recursive: true });
@@ -31,7 +31,7 @@ await p.click('#correr'); await p.keyboard.down('w'); let fora = null; for (let 
 }
 const saltos = async (p, L) => { for (const [n, t, l, v] of L) { const d = []; for (const x of v) { await p.evaluate((t, v, l) => window.pepe.largar(window.pepe.sDeT(t) - 7, v, l), t, x, l); const r = await guiar(p, q => q.t > t + 1.3, { vmax: x, limite: 7, alvo: l }); d.push([x, Math.max(0, ...r.voos.map(q => q.dist)), r.queda]); } ok(`${n} em duas velocidades`, d[1][1] > d[0][1] + .5, d.map(q => `${q[0]} m/s → ${q[1].toFixed(1)} m ${q[2]}`).join('; ')); } };
 if (parte === 'saltos') { const p = await abrir(); let r;
-await saltos(p, [['Duplo 1 com tábuas', 29.4, 0, [4, 9]], ['Mesa isolada', 41.4, 0, [5, 11]], ['Duplo 2', 46.2, 1, [5, 11]]]);
+await saltos(p, [['Duplo 1', 29.4, 0, [5, 11]], ['Mesa isolada', 41.4, 0, [5, 11]], ['Duplo 2', 46.2, 1, [5, 11]]]);
 // trecho apertado
 await p.evaluate(() => window.pepe.largar(window.pepe.sDeT(74.8), 5)); r = await guiar(p, q => q.t > 80.5, { vmax: 7, limite: 25 }); ok('corredor apertado', r.t > 80.5, `quedas ${r.quedas}`);
 }
@@ -40,6 +40,4 @@ if (parte === 'descida') { const p = await abrir(); await marca(p, 'assistido');
 let r = await guiar(p, () => false, { fotos: [12.3, 23, 27, 29.4, 41, 46, 52.3, 57, 68, 73, 77.2, 87, 98, 106, 109, 120], limite: 220 }); ok('descida completa no teclado até a estrada', r.e === 'fim', `${r.c.toFixed(2)} s, quedas ${r.quedas}, voltas com T ${r.voltas}, t ${r.t.toFixed(1)}`); await p.screenshot({ path: `${dir}/fim.png` });
 ok('recorde guardado neste modo', (await p.evaluate(() => Object.keys(localStorage).filter(k => k.includes('recorde')).join())).includes('assistido')); await p.keyboard.press('r'); await espera(200); r = await est(p); ok('R recomeça depois da chegada', r.e === 'corrida' && r.c === 0); }
 if (parte === 'quadros') { const p = await abrir(); await marca(p, 'assistido'); for (const [n, t, fim] of [['jumpline', 10, 20], ['mata', 47, 57], ['corredor', 73, 82], ['descampado', 86, 97]]) { await p.evaluate(t => { window.pepe.largar(window.pepe.sDeT(t), 6); window.qd = []; const v = window.vez = (window.vez ?? 0) + 1; let u = 0; const f = a => { if (u) window.qd.push(a - u); u = a; if (v === window.vez) requestAnimationFrame(f); }; requestAnimationFrame(f); }, t); await guiar(p, q => q.t > fim, { limite: 14 }); const q = await p.evaluate(() => { const a = window.qd.slice(5).sort((x, y) => x - y), z = f => a[Math.floor(a.length * f)], i = window.pepe.rend.info.render; return { n: a.length, media: Math.round(1000 / (a.reduce((x, y) => x + y, 0) / a.length)), p99: +z(.99).toFixed(1), max: +a.at(-1).toFixed(1), chamadas: i.calls, tri: i.triangles }; }); ok(`quadros em 1600x900, ${n}`, q.p99 < 16.8, JSON.stringify(q)); } }
-if (parte === 'variantes') { const p2 = await abrir('?duplo1=aberto'); await saltos(p2, [['Duplo 1 aberto (variante)', 29.4, 0, [5, 11]]]);
-}
 writeFileSync(`testes/navegador-${parte}${process.argv[4] ?? ""}.txt`, L.join('\n') + '\n'); await b.close(); console.log(L.some(l => l.startsWith('FALHA')) ? 'HOUVE FALHA' : 'tudo passou');
