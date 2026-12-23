@@ -3,11 +3,11 @@ import type { Pintura } from '../cena/pintura';
 
 /** Muda quando a física muda: tempos de regras diferentes não se comparam. */
 export const VERSAO = 'v6';
-export type Modo = 'livre' | 'assistido';
+export type Modo = 'livre' | 'assistido' | 'livre-chuva' | 'assistido-chuva';
 export interface Run { id: string; versao: string; modo: Modo; nome: string; total: number; parciais: number[]; quedas: number; data: number; bike: Pintura; fita: Float32Array | null }
 export const LUGARES = 10;
 
-/** As dez melhores descidas de cada modo, com a fita de cada uma. Ficam no navegador (IndexedDB); sem ele, só até fechar a página. */
+/** As dez melhores descidas de cada modo (pista seca e pista molhada não se misturam), com a fita de cada uma. Ficam no navegador (IndexedDB); sem ele, só até fechar a página. */
 export class Placar {
   private runs: Run[] = []; private db: IDBDatabase | null = null; /** As runs só vivem na memória. */ passageiro = false;
   async abrir() {

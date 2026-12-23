@@ -16,6 +16,17 @@ function materiais() {
   const m = (color: number, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   return { quadro: m(0xc3c7ca, .36, .5), pintura: m(0xffffff, .3, .1), segunda: m(0x17181a, .4, .1), haste: m(0xb5832f, .24, .75), aro: m(0x17181a, .5, .1), preto: m(0x191a1c, .5, .15), plastico: m(0x1b1c1e, .82), bronze: m(0x222326, .38, .45), ouro: m(0xb5832f, .24, .75), garfo: m(0xe8501a, .34, .05), metal: m(0xaeb2b6, .3, .85), raio: m(0x8d9195, .35, .8), disco: m(0xb9bcbf, .28, .9), cassete: m(0x9b9ea1, .34, .85), corrente: m(0x7d7a74, .42, .8), selim: m(0x18191b, .62), placa: m(0x1d1e21, .55), adesivo: Object.assign(m(0xffffff, .3), { alphaTest: .5 }), pneu: m(0x2b2825, .94), cravo: m(0x3a332c, 1), azul: m(0x1f56b8, .35, .5), laranja: m(0xd8582a, .4, .2) };
 }
+const PESO: Record<string, number> = { pneu: 1.15, cravo: 1.1, aro: 1, raio: .7, disco: .15, haste: .25, adesivo: .6, corrente: .9, cassete: .8, selim: .5 };
+/** Barro respingado por cima de qualquer peça: manchas que crescem com a descida, foscas e da cor da terra. */
+function enlameia(m: THREE.MeshStandardMaterial, barro: { value: number }, peso: number) {
+  m.onBeforeCompile = s => { s.uniforms.barro = barro; s.uniforms.pesoB = { value: peso }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float barro;uniform float pesoB;varying vec3 vB;float mB=0.;float hB(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      float nB(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hB(i),hB(i+vec3(1,0,0)),f.x),mix(hB(i+vec3(0,1,0)),hB(i+vec3(1,1,0)),f.x),f.y),mix(mix(hB(i+vec3(0,0,1)),hB(i+vec3(1,0,1)),f.x),mix(hB(i+vec3(0,1,1)),hB(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      if(barro>.01){float q=nB(vB*19.)*.42+nB(vB*61.)*.33+nB(vB*170.)*.25,k=mix(.98,.42,min(1.,barro*pesoB));mB=smoothstep(k,k+.1,q)*.93;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.058,.031)*(.6+.8*nB(vB*95.)),mB);}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.72,mB);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-mB;'); };
+}
 /** Junta as peças de um grupo por material, para custar poucas chamadas de desenho. */
 class Molde {
   private g = new Map<Mat, THREE.BufferGeometry[]>();
@@ -62,9 +73,10 @@ export class Bike3D {
   raiz = new THREE.Group(); piloto: THREE.Group;
   private mt = materiais(); private direcao = new THREE.Group(); private baixo = new THREE.Group(); private rFrente = new THREE.Group(); private rTras = new THREE.Group(); private pecas: THREE.Object3D[] = []; private modelo = ''; private pedida?: Pintura; private tela = document.createElement('canvas'); private balanca = new THREE.Group(); private tirante = new THREE.Group(); private link = new THREE.Group(); private amFixo = new THREE.Group(); private amMovel = new THREE.Group(); private mola = new THREE.Group(); private pedivela = new THREE.Group();
   private maos = new THREE.Group(); private manetes: THREE.Group[] = [];
+  /** Barro grudado, de 0 a 1. */ private barro = { value: 0 };
   private ang = Math.PI / 2; private cavalete: THREE.Object3D;
   constructor(private acervo: Acervo, gente: Acervo, leve = false) {
-    this.c = new Piloto(gente); this.piloto = this.c.grupo;
+    this.c = new Piloto(gente); this.piloto = this.c.grupo; for (const [k, m] of Object.entries(this.mt)) enlameia(m, this.barro, PESO[k] ?? .8); for (const m of this.c.mats()) enlameia(m, this.barro, m.roughness < .4 ? .55 : .8);
     const mt = this.mt, comum = acervo.pegar('comum')!; this.raiz.add(this.balanca, this.tirante, this.link, this.amFixo, this.amMovel, this.mola); this.balanca.add(this.rTras); this.direcao.add(this.baixo); this.baixo.add(this.rFrente); this.tela.width = this.tela.height = leve ? 1024 : 2048; const mapa = this.mt.pintura.map = new THREE.CanvasTexture(this.tela); mapa.colorSpace = THREE.SRGBColorSpace; mapa.anisotropy = 8;
     this.pedivela.position.copy(MC); this.pedivela.add(this.malhas(comum.pedivela)); this.raiz.add(this.pedivela);
     // direção: eixo local +Y é o eixo de direção
@@ -104,6 +116,8 @@ export class Bike3D {
     for (const [qual, pts] of this.dd.pintura ?? []) { c.fillStyle = cor(qual === 'quadro' ? p.quadro : seg); c.beginPath(); for (const [i, q] of pts.entries()) c[i ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])); c.closePath(); c.fill(); }
     this.mt.pintura.map!.needsUpdate = true;
   }
+  /** Barro acumulado até o metro s da descida. Na seca é só pó. */
+  sujar(s: number, chuva: number) { this.barro.value = (chuva ? .95 : .3) * (1 - Math.exp(-Math.max(0, s) / (chuva ? 120 : 260))); }
   private vulto = false;
   /** Vira o fantasma: translúcido, claro e sem sombra. */
   fantasma() { this.vulto = true; this.verDeFora(true); this.espectro(); }

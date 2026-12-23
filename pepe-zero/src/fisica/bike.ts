@@ -1,5 +1,6 @@
 import { suave, type Terreno } from '../pista/terreno';
 import { ponto, projetar, S1, type Proj } from '../pista/eixo';
+import { LAMA, POCA, pocaEm, TABUA_MOLHADA } from '../pista/molhado';
 
 /** Passo fixo. O render interpola entre dois passos. */
 export const DT = 1 / 240;
@@ -26,6 +27,7 @@ export class Bike {
   frente = roda(); tras = roda(); proj: Proj = { s: 0, l: 0, d: 0, i: 0 };
   noAr = 0; ultimoVoo = 0; impacto = 0; queda: Queda = ''; seguroS = 0; voos: { s: number; t: number; dist: number }[] = [];
   derrapa = 0; pedalando = 0; freando = 0; along = 0; /** Inclinação que o piloto dá à bike, sem contar a parede do apoio. */ tomba = 0; private vt = 0; private mao = 0; /** Quanto o piloto levou o peso para trás, em metros. */ corpo = 0; private escapa = 0; private fase = 0; private x0 = 0; private z0 = 0; private s0 = 0;
+  /** 1 com a pista enlameada. */ chuva = 0; /** Mapa das poças, quando chove. */ pocas: Float32Array | null = null; /** Água debaixo das rodas, de 0 a 1. */ agua = 0;
   constructor(public t: Terreno) { this.por(-4.3); }
   por(s: number, v = 0, l = 0) {
     const p = ponto(s, l); this.x = p.x; this.z = p.z; this.yaw = p.h; this.proj = projetar(p.x, p.z)!;
@@ -41,7 +43,7 @@ export class Bike {
     const v = Math.hypot(this.vx, this.vz), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     const fr = this.frente, tr = this.tras, solo = !this.noAr, v2 = Math.max(v * v, 4);
     // A bike vira porque está inclinada: a tecla pede inclinação, o corpo leva um instante para tombar a bike, e só então ela entra na curva. Mais rápido, mais pesada.
-    const teto = LATERAL + G * Math.abs(this.apoiado) * .8, pede = c.direcao * Math.min(teto, v * v * Math.tan(ESTERCO_MAX) / ENTRE), contra = pede * this.tomba < 0 && Math.abs(pede) > 1.5, w0 = solo ? (12 - Math.min(2.5, v * .3)) * (contra ? 1.2 : Math.abs(pede) < G * Math.abs(Math.tan(this.tomba)) ? 1.8 /* levantar a bike é mais rápido que deitar */ : 1) : 3;
+    const teto = LATERAL * (1 - .15 * this.chuva) /* no barro o piloto deita menos */ + G * Math.abs(this.apoiado) * .8, pede = c.direcao * Math.min(teto, v * v * Math.tan(ESTERCO_MAX) / ENTRE), contra = pede * this.tomba < 0 && Math.abs(pede) > 1.5, w0 = solo ? (12 - Math.min(2.5, v * .3)) * (contra ? 1.2 : Math.abs(pede) < G * Math.abs(Math.tan(this.tomba)) ? 1.8 /* levantar a bike é mais rápido que deitar */ : 1) : 3;
     this.vt += (((solo ? Math.atan(pede / G) + Math.sign(this.tomba) * .3 * fr.bloqueio : 0) - this.tomba) * w0 * w0 - 1.5 * w0 * this.vt) * DT; this.tomba += this.vt * DT;
     // devagar quem manda é o guidão
     this.mao += (c.direcao - this.mao) * Math.min(1, DT * 14); const lento = 1 - entre((v - 2) / 2.5, 0, 1), dl = this.mao * Math.min(ESTERCO_MAX, Math.atan(ENTRE * teto / v2)), dt = entre(Math.atan(ENTRE * G * Math.tan(this.tomba) / v2), -ESTERCO_MAX, ESTERCO_MAX), esterco = dt + (dl - dt) * lento;
@@ -50,7 +52,7 @@ export class Bike {
     if (c.pedal) this.fase += DT * Math.min(11, 3 + v * .8);
     // ângulo entre para onde a bike aponta e para onde ela vai
     const lado = this.vx * cy + this.vz * sy - this.wy * MEIO /* a roda de trás segue a linha, quem abre é a frente */, frente = this.vx * sy - this.vz * cy, beta = v > 1 ? Math.atan2(lado, Math.abs(frente)) : 0;
-    let fx = 0, fy = -M * G, fz = 0, tp = 0, contatos = 0, pico = 0, longo = 0, inclina = 0, peso = 0, rampa = 0; const lp = this.ladoApoio(this.proj); this.derrapa = 0; /* a força do pneu depende do ângulo: devagar, o mesmo escorregão é um ângulo maior e segura mais */ const agarra = entre(6 / Math.max(v, .1), 1, 3);
+    this.agua = 0; let fx = 0, fy = -M * G, fz = 0, tp = 0, contatos = 0, pico = 0, longo = 0, inclina = 0, peso = 0, rampa = 0; const lp = this.ladoApoio(this.proj); this.derrapa = 0; /* a força do pneu depende do ângulo: devagar, o mesmo escorregão é um ângulo maior e segura mais */ const agarra = entre(6 / Math.max(v, .1), 1, 3);
     const ar = .28 * this.vel; fx -= ar * this.vx; fy -= ar * this.vy; fz -= ar * this.vz;
     for (const k of [1, -1] as const) {
       const w = k === 1 ? this.frente : this.tras, px = this.x + sy * cp * MEIO * k, pz = this.z - cy * cp * MEIO * k, py = this.y + sp * MEIO * k - CURSO;
@@ -65,7 +67,7 @@ export class Bike {
       const a = this.yaw; let ax = Math.sin(a), ay = 0, az = -Math.cos(a); const dn = ax * n[0] + az * n[2]; ax -= dn * n[0]; ay = -dn * n[1]; az -= dn * n[2]; const q = 1 / Math.hypot(ax, ay, az); ax *= q; ay *= q; az *= q;
       const rx = -(ay * n[2] - az * n[1]) * -1, ry = -(az * n[0] - ax * n[2]) * -1, rz = -(ax * n[1] - ay * n[0]) * -1; // direita = frente x normal
       const vl = this.vx * rx + this.vy * ry + this.vz * rz - this.wy * MEIO, vf = this.vx * ax + this.vy * ay + this.vz * az;
-      const [ter] = this.piso(px, pz, pr), tab = pr.s < 4.7; const mu = tab ? ATRITO_TABUA : ATRITO_MATO + (ATRITO - ATRITO_MATO) * ter, rol = tab ? .012 : .05 - .03 * ter;
+      const [ter] = this.piso(px, pz, pr), tab = pr.s < 4.7; let mu = tab ? ATRITO_TABUA : ATRITO_MATO + (ATRITO - ATRITO_MATO) * ter, rol = tab ? .012 : .05 - .03 * ter; if (this.chuva) { const agua = this.pocas && !tab ? pocaEm(this.pocas, pr.s, pr.l) : 0; this.agua = Math.max(this.agua, agua); mu *= tab ? TABUA_MOLHADA : LAMA * (1 - (1 - POCA) * agua); if (!tab) rol += .012 + .055 * agua; }
       // o pneu cravado não perde tudo a cada pedrinha: a aderência usa parte da carga média
       const lim = mu * Math.max(N, Math.min(M * G * .45, w.media * .65));
       let Fl = Math.max(-lim, Math.min(lim, -RIGIDEZ_LATERAL * agarra * vl)), Ff = -Math.sign(vf) * Math.min(Math.abs(vf) * 900, rol * N);
@@ -161,15 +163,15 @@ export class Bike {
   private curva(p: Proj): number { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b) return q.o.lado; return 0; }
   private ladoApoio(p: Proj): number { for (const q of this.t.pecas) if (q.o.tipo === 'apoio' && p.s > q.a && p.s < q.b && p.l * q.o.lado > 0) return q.o.lado; return 0; }
   /** Ponto de volta nunca fica em cima de salto, dentro de vão ou colado na rampa. Antes de duplo sobra embalo para passar o vão. */
-  private plano(s: number) { return !this.t.pecas.some(q => (q.o.tipo === 'duplo' || q.o.tipo === 'mesa' || q.o.tipo === 'degrau' || (q.o.tipo === 'rolo' && q.o.h > .5)) && s > q.a - (q.o.tipo === 'duplo' ? 16 : 2.5) && s < q.b + .5); }
+  plano(s: number) { return !this.t.pecas.some(q => (q.o.tipo === 'duplo' || q.o.tipo === 'mesa' || q.o.tipo === 'degrau' || (q.o.tipo === 'rolo' && q.o.h > .5)) && s > q.a - (q.o.tipo === 'duplo' ? 16 : 2.5) && s < q.b + .5); }
   /** O pneu tem tamanho: ele pisa em média, sem copiar cada pedrinha. */
   private piso3(x: number, z: number, p: Proj) { const e = .13, dx = Math.sin(this.yaw) * e, dz = -Math.cos(this.yaw) * e; return this.t.chao(x, z, p) * .5 + (this.t.chao(x + dx, z + dz, p) + this.t.chao(x - dx, z - dz, p)) * .25; }
   private piso(x: number, z: number, p: Proj): [number] { void x; void z; const w = this.t.larg(p.s) / 2, a = Math.abs(p.l); return [a < w + .3 ? 1 : a > w + 1.2 ? Math.abs(this.ladoApoio(p)) : Math.max(Math.abs(this.ladoApoio(p)), 1 - (a - w - .3) / .9)]; }
 }
 
 /** Freio assistido: olha a curvatura à frente e segura a velocidade. Não esterça. */
-export function freioAssistido(b: Bike): number {
+export function freioAssistido(b: Bike, folga = .85): number {
   const v = b.vel; if (v < 4) return 0; let need = 0;
-  for (let d = 2; d < 5 + v * 2.2; d += 1.5) { const a = ponto(b.proj.s + d - 2.5), c = ponto(b.proj.s + d + 2.5), k = Math.abs(c.h - a.h) / 5, lim = Math.sqrt(LATERAL * .85 / Math.max(k, .012)); if (v > lim) need = Math.max(need, (v * v - lim * lim) / (2 * Math.max(1.2, d)) / 4.6); }
+  for (let d = 2; d < 5 + v * 2.2; d += 1.5) { const a = ponto(b.proj.s + d - 2.5), c = ponto(b.proj.s + d + 2.5), k = Math.abs(c.h - a.h) / 5, lim = Math.sqrt(LATERAL * (1 - .2 * b.chuva) * folga / Math.max(k, .012)); if (v > lim) need = Math.max(need, (v * v - lim * lim) / (2 * Math.max(1.2, d)) / 4.6); }
   return Math.min(1, need) ** .67; // desfaz a progressão do manete
 }

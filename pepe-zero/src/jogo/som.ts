@@ -10,11 +10,11 @@ import type { Modelo } from '../cena/pintura';
 const DENTES: Record<Modelo, number> = { stinky: 24, slash: 54, 'stumpjumper-st': 36, 'stumpjumper-2011': 28 };
 /** Trechos com pedra no chão, em segundos do vídeo (os mesmos do terreno). */
 const PEDRAS = [[55.4, 59.6], [61.2, 62.6], [64.7, 66.1], [76.7, 79.6]];
-export interface Escuta { fora: boolean; cam: THREE.Camera; ritmo?: number; modelo: Modelo; chuva?: number }
+export interface Escuta { fora: boolean; cam: THREE.Camera; ritmo?: number; modelo: Modelo; chuva?: number; /** Água debaixo das rodas. */ agua?: number }
 
 /** Lê o movimento da bike (ao vivo ou da fita) e manda para o motor de som, que roda fora da tela em uma thread de áudio. */
 export class Som {
-  private c?: AudioContext; private porta?: (m: { estado?: Partial<EstadoSom>; evento?: Evento }) => void; private _mudo = false; private ar = 0; private cF = 0; private cT = 0; private tF = 0; private tT = 0; private x = 0; private z = 0; private perto = new Map<object, number>(); private v = new THREE.Vector3(); private ultimo: Partial<EstadoSom> = {}; private naFila: Evento[] = []; private galho = 0;
+  private c?: AudioContext; private porta?: (m: { estado?: Partial<EstadoSom>; evento?: Evento }) => void; private _mudo = false; private ar = 0; private cF = 0; private cT = 0; private tF = 0; private tT = 0; private x = 0; private z = 0; private perto = new Map<object, number>(); private v = new THREE.Vector3(); private ultimo: Partial<EstadoSom> = {}; private naFila: Evento[] = []; private galho = 0; private molhou = 0;
   constructor(private t: Terreno) {}
   get mudo() { return this._mudo; } set mudo(v: boolean) { this._mudo = v; this.manda({}); }
   iniciar() {
@@ -35,7 +35,7 @@ export class Som {
     if (!this.c) return; const T = tDeS(b.proj.s), l = Math.abs(b.proj.l), w = this.t.larg(b.proj.s) / 2, noMadeira = this.t.tabuados.some(t => b.proj.s >= t.s0 - .4 && b.proj.s <= t.s1 + .4 && b.proj.l >= t.l0 && b.proj.l <= t.l1), chuva = o.chuva ?? 0, m = em(mata, T), ritmo = o.ritmo ?? 1;
     const pulou = Math.hypot(b.x - this.x, b.z - this.z) > 3; this.x = b.x; this.z = b.z; if (pulou) { this.ar = b.noAr; this.cF = b.frente.comp; this.cT = b.tras.comp; this.perto.clear(); }
     if (passo > 0) { const k = 1 - Math.exp(-passo / .014); this.tF += ((b.frente.comp - this.cF) / passo - this.tF) * k; this.tT += ((b.tras.comp - this.cT) / passo - this.tT) * k; this.cF = b.frente.comp; this.cT = b.tras.comp;
-      if (this.ar > .15 && !b.noAr) this.evento({ tipo: 'pouso', forca: Math.min(1.15, .22 + b.impacto * .13) }); if (!this.ar && b.noAr && b.vy > .8) this.evento({ tipo: 'salto', forca: Math.min(1, .3 + b.vy * .16) }); this.ar = b.noAr;
+      if (this.ar > .15 && !b.noAr) this.evento({ tipo: 'pouso', forca: Math.min(1.15, .22 + b.impacto * .13) }); if (!this.ar && b.noAr && b.vy > .8) this.evento({ tipo: 'salto', forca: Math.min(1, .3 + b.vy * .16) }); this.ar = b.noAr; const ag = b.noAr ? 0 : o.agua ?? 0; if (ag > .35 && this.molhou <= .35 && b.vel > 2) this.evento({ tipo: 'agua', forca: Math.min(1, .25 + b.vel * .08) }); this.molhou = ag;
       // troncos que passam rente à cabeça e galho que raspa
       if (!o.fora && b.vel > 4) for (const q of this.t.troncosPerto(b.x, b.z)) { const dx = q.x - b.x, dz = q.z - b.z, fr = dx * Math.sin(b.yaw) - dz * Math.cos(b.yaw), la = dx * Math.cos(b.yaw) + dz * Math.sin(b.yaw), an = this.perto.get(q) ?? fr; this.perto.set(q, fr); if (an > 1 && fr <= 1 && Math.abs(la) < 2.6) this.evento({ tipo: 'passa', forca: Math.min(1, b.vel / 11) * (1.25 - Math.abs(la) * .36), lado: Math.sign(la) * .8 }); }
       if (this.perto.size > 200) this.perto.clear(); this.galho -= passo; if (l > w + .35 && b.vel > 3 && this.galho < 0 && m > .3) { this.galho = .16 + Math.random() * .5; this.evento({ tipo: 'galho', forca: .3 + Math.random() * .5, lado: Math.sign(b.proj.l) * .7 }); } }
