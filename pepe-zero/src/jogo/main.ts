@@ -11,7 +11,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const url = new URLSearchParams(location.search), captura = url.has('captura');
 const ler = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') as T; } catch { return d; } }, gravar = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navegação privada */ } };
 const op = ler('pepe-zero.opcoes', { assistido: false, estavel: true, mudo: false });
-const variantes: Variantes = { ...variantesPadrao, quartaMesa: url.get('mesa4') === '1', duplo1Aberto: url.get('duplo1') === 'aberto' };
+const variantes: Variantes = { ...variantesPadrao, duplo1Aberto: url.get('duplo1') === 'aberto' };
 type Estado = 'menu' | 'corrida' | 'pausa' | 'inspecao' | 'fim';
 interface Recorde { total: number; parciais: number[] }
 
@@ -26,7 +26,7 @@ mundo.cena.add(cam); cam.add(guidao.raiz); const montagem = performance.now() - 
 let estado: Estado = 'menu', crono = 0, largou = false, prox = 0, minhas: number[] = [], quedas = 0, treino = false, acum = 0, ultimo = 0, camPitch = -.2, camLean = 0, camY = 0, quedaT = 0, inspS = 0, inspAlt = alturaCamera, cima = false, olhar = 0, batida = 0, preso = 0;
 const teclas = new Set<string>();
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0').replace('.', ',')}`;
-const chaveRec = () => `pepe-zero.recorde.${op.assistido ? 'assistido' : 'livre'}.${variantes.quartaMesa ? 'm4' : 'm3'}${variantes.duplo1Aberto ? 'a' : 't'}`;
+const chaveRec = () => `pepe-zero.recorde.${op.assistido ? 'assistido' : 'livre'}.m3${variantes.duplo1Aberto ? 'a' : 't'}`;
 const recorde = () => ler<Recorde | null>(chaveRec(), null);
 const mostraRec = () => { const r = recorde(); $('recorde').textContent = r ? `Recorde neste modo: ${fmt(r.total)}` : 'Sem recorde neste modo ainda.'; };
 const aviso = (s: string) => { $('aviso').textContent = s; };
@@ -36,7 +36,7 @@ function inspecionar(s: number) { inspS = Math.max(-5, Math.min(sDeT(122), s)); 
 setores.forEach(o => { const b = document.createElement('button'); b.textContent = `${o.n}. ${o.nome}`; b.onclick = () => inspecionar(sDeT(o.t)); $('setores').append(b); });
 $('correr').onclick = () => largar(); $('continuar').onclick = () => { som.iniciar(); ultimo = 0; mudar('corrida'); };
 for (const k of ['assistido', 'estavel', 'mudo'] as const) { marca(k).checked = op[k]; marca(k).onchange = () => { op[k] = marca(k).checked; som.mudo = op.mudo; if (k === 'assistido' && estado === 'pausa') treino = true; gravar('pepe-zero.opcoes', op); mostraRec(); }; } som.mudo = op.mudo;
-marca('v4').checked = variantes.quartaMesa; marca('vd').checked = variantes.duplo1Aberto; for (const id of ['v4', 'vd']) marca(id).onchange = () => { const u = new URLSearchParams(); if (marca('v4').checked) u.set('mesa4', '1'); if (marca('vd').checked) u.set('duplo1', 'aberto'); location.search = u.toString(); };
+marca('vd').checked = variantes.duplo1Aberto; marca('vd').onchange = () => { const u = new URLSearchParams(); if (marca('vd').checked) u.set('duplo1', 'aberto'); location.search = u.toString(); };
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (estado === 'corrida' || estado === 'inspecao') if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (e.repeat) return; teclas.add(k);
   if (k === 'escape') { if (estado === 'corrida') mudar('pausa'); else if (estado === 'pausa') { ultimo = 0; mudar('corrida'); } else if (estado === 'inspecao') { mudar('menu'); $('estado').textContent = 'Pronto.'; } }

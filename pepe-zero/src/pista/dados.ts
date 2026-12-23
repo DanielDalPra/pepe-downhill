@@ -29,8 +29,8 @@ export type Obstaculo =
   | { tipo:'monte'; nome:string; t:number; l:number; h:number; r:number };
 
 /** Variantes que dependem da resposta de Daniel. Ver docs/RELATORIO.md. */
-export interface Variantes { quartaMesa:boolean; duplo1Aberto:boolean }
-export const variantesPadrao: Variantes = { quartaMesa:false, duplo1Aberto:false };
+export interface Variantes { duplo1Aberto:boolean }
+export const variantesPadrao: Variantes = { duplo1Aberto:false };
 
 export function obstaculos(v: Variantes): Obstaculo[] {
   return [
@@ -38,9 +38,7 @@ export function obstaculos(v: Variantes): Obstaculo[] {
     { tipo:'mesa', nome:'Mesa 1', t:12.35, h:1.15, subida:3.4, topo:1.8, descida:4.2, larg:1.35, tapete:'bege' },
     { tipo:'mesa', nome:'Mesa 2', t:14.15, h:1.05, subida:3.1, topo:2, descida:4.2, larg:1.65, tapete:'bege' },
     { tipo:'mesa', nome:'Mesa 3', t:16.05, h:1.1, subida:3.1, topo:2, descida:4.4, larg:1.65, tapete:'bege' },
-    v.quartaMesa
-      ? { tipo:'mesa', nome:'Quarta rampa com tapete', t:17.9, h:1, subida:3.8, topo:2, descida:4.2, larg:1.8, tapete:'bege' }
-      : { tipo:'rolo', nome:'Bump baixo (quarta peça com tapete)', t:17.95, h:.45, comp:7, larg:1.9, tapete:'bege' },
+    { tipo:'rolo', nome:'Bump baixo', t:17.95, h:.45, comp:7, larg:1.9, tapete:'bege' },
     { tipo:'rolo', nome:'Ondulação na sombra', t:19.45, h:.35, comp:7, larg:2.8 },
     { tipo:'rolo', nome:'Morro de terra sem tapete', t:22.9, h:.8, comp:6.4, larg:2.4 },
     { tipo:'rolo', nome:'Última ondulação do campo', t:24.7, h:.35, comp:6, larg:2.8 },

@@ -49,9 +49,9 @@ Cada observação está em [evidencias.csv](evidencias.csv), com tempo, quadro, 
 | Curva 4 | cerca de 90° | cerca de 135° |
 | Curva entre 71 e 74 s | não consta nos 18 setores | esquerda forte, mais de 100°, com lona |
 | Duplo 1 | duplo | vão coberto por tábuas na run, aberto na perseguição ao Romeu |
-| Fim da jumpline | três mesas e bump baixo | três mesas, uma quarta peça mais baixa com tapete e, aos 22,9 s, um morro sem tapete |
+| Fim da jumpline | três mesas e bump baixo | três mesas, o bump baixo com tapete aos 17,9 s e, aos 22,9 s, um morro sem tapete |
 
-No jogo a quarta peça é o bump baixo e o Duplo 1 tem tábuas. O menu permite trocar os dois.
+Daniel confirmou em 22/12/2026 que a peça dos 17,9 s é o bump baixo. No jogo o Duplo 1 tem tábuas, e o menu permite abri-lo.
 
 ## Chuva e época
 
@@ -78,7 +78,7 @@ As teclas foram apertadas por um roteiro, não por uma pessoa. Os 144 quadros po
 
 ## Pendências
 
-1. Confirmar com Daniel a quarta peça e o Duplo 1.
+1. Confirmar com Daniel se o Duplo 1 fica com tábuas ou aberto.
 2. Uma medida real para corrigir a escala. O comprimento da pista num registro de GPS basta.
 3. Baixar de novo o vídeo das obras e conferir a época.
 4. Casar as pedras dos rock gardens uma a uma com o trackwalk.

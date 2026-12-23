@@ -20,7 +20,7 @@ export const piloto = (lTeste = 0, vmax = 99) => (b: Bike): Comando => { const d
 // 4. esterço nos dois sentidos
 for (const d of [-1, 1]) { const b = new Bike(T); b.por(sDeT(20.3), 6); const h = b.yaw; sim(b, () => ({ pedal: 0, direcao: d, freio: 0 }), .5); ok(`esterço ${d > 0 ? 'direita' : 'esquerda'}`, Math.sign(b.yaw - h) === d, `${((b.yaw - h) * 57.3).toFixed(0)}°`); }
 // 5. cada salto em duas velocidades
-const T2 = new Terreno({ quartaMesa: true, duplo1Aberto: true });
+const T2 = new Terreno({ duplo1Aberto: true });
 for (const [nome, t, l, lento, rapido] of [['Mesa 1', 12.35, 0, 5, 10], ['Mesa 2', 14.15, 0, 5, 10], ['Mesa 3', 16.05, 0, 5, 10], ['Duplo 1 aberto', 29.2, 0, 5, 9.5], ['Mesa isolada', 41.2, 0, 6, 12], ['Duplo 2', 46, 1, 5, 9.5], ['Rampa cinza', 106.1, 0, 5, 9]] as const) {
   const r = [lento, rapido].map(v => { const b = new Bike(T2); b.por(sDaPeca(t) - (nome === 'Mesa isolada' ? 9 : 5.2), v, l); sim(b, piloto(l, v), 2.2); const s0 = sDaPeca(t), f = b.voos.filter(q => q.s > s0 - 3 && q.s < s0 + 3).sort((x, y) => y.dist - x.dist)[0]; return { d: f?.dist ?? 0, t: f?.t ?? 0, q: b.queda, imp: b.impacto }; });
   ok(`${nome}: voo depende da velocidade`, r[1].d > r[0].d + .8, r.map((x, i) => `${[lento, rapido][i]} m/s → ${x.d.toFixed(1)} m, ${x.t.toFixed(2)} s ${x.q}`).join('  '));

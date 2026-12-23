@@ -1,3 +1,1 @@
-ok    Mesa 1 em duas velocidades | 4 m/s → 0.0 m ; 9 m/s → 5.7 m 
-ok    Quarta mesa (variante) em duas velocidades | 4 m/s → 0.0 m ; 9 m/s → 4.8 m 
-ok    Duplo 1 aberto (variante) em duas velocidades | 5 m/s → 0.0 m ; 11 m/s → 6.9 m 
+ok    Duplo 1 aberto (variante) em duas velocidades | 5 m/s → 0.0 m ; 11 m/s → 6.8 m 
