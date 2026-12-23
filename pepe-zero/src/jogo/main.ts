@@ -45,7 +45,9 @@ function inspecionar(s: number) { inspS = Math.max(-5, Math.min(sDeT(122), s)); 
 setores.forEach(o => { const b = document.createElement('button'); b.textContent = `${o.n}. ${o.nome}`; b.onclick = () => inspecionar(sDeT(o.t)); $('setores').append(b); });
 $('correr').onclick = () => largar(); $('continuar').onclick = () => { som.iniciar(); ultimo = 0; mudar('corrida'); };
 for (const k of ['assistido', 'estavel', 'mudo'] as const) { marca(k).checked = op[k]; marca(k).onchange = () => { op[k] = marca(k).checked; som.mudo = op.mudo; if (k === 'assistido' && estado === 'pausa') treino = true; gravar('pepe-zero.opcoes', op); mostraRec(); }; } som.mudo = op.mudo;
-marca('leve').checked = leve; marca('leve').onchange = () => { op.leve = marca('leve').checked; gravar('pepe-zero.opcoes', op); location.reload(); };
+marca('leve').checked = leve; marca('leve').onchange = () => { op.leve = marca('leve').checked; gravar('pepe-zero.opcoes', op); 
+  // a escolha no menu vale mais que ?leve ou ?alto: tira os dois do endereço e mantém o resto
+  const q = location.search.slice(1).split('&').filter(x => x && !/^(leve|alto)(=|$)/.test(x)).join('&'); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); location.reload(); };
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (estado === 'corrida' || estado === 'inspecao') if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (e.repeat) return; teclas.add(k);
   if (k === 'escape') { if (estado === 'corrida') mudar('pausa'); else if (estado === 'pausa') { ultimo = 0; mudar('corrida'); } else if (estado === 'inspecao') { mudar('menu'); $('estado').textContent = 'Pronto.'; } }
