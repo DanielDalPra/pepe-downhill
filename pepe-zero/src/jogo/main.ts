@@ -12,8 +12,10 @@ import { Som } from './som';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T, marca = (id: string) => $<HTMLInputElement>(id);
 const url = new URLSearchParams(location.search), captura = url.has('captura');
+/** Tela de toque: botões na tela, pedalada automática e gráficos leves até a pessoa escolher outra coisa. */
+const toque = url.has('toque') || matchMedia('(hover: none) and (pointer: coarse)').matches;
 const ler = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') as T; } catch { return d; } }, gravar = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* navegação privada */ } };
-const padrao = { assistido: false, estavel: true, mudo: false, leve: false, gopro: true }, op = { ...padrao, ...ler<Partial<typeof padrao>>('pepe-zero.opcoes', {}) }, leve = url.has('leve') || (!url.has('alto') && !!op.leve);
+const padrao = { assistido: false, estavel: true, mudo: false, leve: toque, gopro: true }, op = { ...padrao, ...ler<Partial<typeof padrao>>('pepe-zero.opcoes', {}) }, leve = url.has('leve') || (!url.has('alto') && !!op.leve);
 type Estado = 'menu' | 'corrida' | 'pausa' | 'inspecao' | 'fim';
 interface Recorde { total: number; parciais: number[] }
 
@@ -39,12 +41,14 @@ const chaveRec = () => `pepe-zero.recorde.${op.assistido ? 'assistido' : 'livre'
 const recorde = () => ler<Recorde | null>(chaveRec(), null);
 const mostraRec = () => { const r = recorde(); $('recorde').textContent = r ? `Recorde neste modo: ${fmt(r.total)}` : 'Sem recorde neste modo ainda.'; };
 const aviso = (s: string) => { $('aviso').textContent = s; };
-function mudar(e: Estado) { estado = e; $('menu').hidden = !(e === 'menu' || e === 'pausa' || e === 'fim'); $('hud').hidden = !(e === 'corrida' || e === 'fim'); $('legenda').hidden = e !== 'inspecao'; $('continuar').hidden = e !== 'pausa'; modelo.raiz.visible = e !== 'inspecao' && !captura; if (e !== 'corrida') som.silenciar(); if (e === 'pausa') $('estado').textContent = `Pausado em ${fmt(crono)}`; mostraRec(); teclas.clear(); (document.activeElement as HTMLElement)?.blur(); }
+function mudar(e: Estado) { estado = e; $('menu').hidden = !(e === 'menu' || e === 'pausa' || e === 'fim'); $('hud').hidden = !(e === 'corrida' || e === 'fim'); $('legenda').hidden = e !== 'inspecao'; $('continuar').hidden = e !== 'pausa'; $('toque').hidden = !toque || e !== 'corrida'; modelo.raiz.visible = e !== 'inspecao' && !captura; if (e !== 'corrida') som.silenciar(); if (e === 'pausa') $('estado').textContent = `Pausado em ${fmt(crono)}`; mostraRec(); teclas.clear(); (document.activeElement as HTMLElement)?.blur(); }
 /** Nada da volta anterior passa para a nova: queda em curso, aviso, câmera, pedalada e tempo do último quadro começam do zero. */
-function largar(s = -4.3, v = 0, l = 0) { particulas.limpar(); bike.por(s, v, l); guarda(); crono = quedaT = preso = batida = golpe = direcao = camLean = olhar = fase = balanco = ultimo = 0; minhas = []; prox = 0; quedas = 0; largou = false; voltaS = -99; treino = s > 0; while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); }
+function largar(s = -4.3, v = 0, l = 0) { particulas.limpar(); bike.por(s, v, l); guarda(); crono = quedaT = preso = batida = golpe = direcao = camLean = olhar = fase = balanco = ultimo = 0; minhas = []; prox = 0; quedas = 0; largou = false; voltaS = -99; treino = s > 0; while (treino && prox < parciais.length && sDeT(parciais[prox]) < s) { minhas.push(NaN); prox++; } acum = 0; camY = bike.y; corpoV = corpoZ = 0; camPitch = -.2; $('parcial').textContent = ''; aviso(treino || toque ? '' : 'W para largar'); modelo.vitrine(false); som.iniciar(); mudar('corrida'); }
 function inspecionar(s: number) { inspS = Math.max(-5, Math.min(sDeT(122), s)); cima = false; mudar('inspecao'); }
 setores.forEach(o => { const b = document.createElement('button'); b.textContent = `${o.n}. ${o.nome}`; b.onclick = () => inspecionar(sDeT(o.t)); $('setores').append(b); });
-$('correr').onclick = () => largar(); $('continuar').onclick = () => { som.iniciar(); ultimo = 0; mudar('corrida'); };
+/** ?setor=7 vem do mapa do site: larga uns metros antes do trecho, em treino. */
+const daqui = setores.find(o => o.n > 1 && o.n === Number(url.get('setor'))), comecar = () => { if (!daqui) return largar(); const s = Math.max(1, sDeT(daqui.t) - 9), salto = terreno.pecas.find(q => (q.o.tipo === 'duplo' || q.o.tipo === 'mesa') && s > q.a - 1 && s < q.b); largar(salto ? salto.b + 1 : s, 5); /* nunca dentro do vão de um salto */ }; if (daqui) $('correr').textContent = `Descer de ${daqui.nome.split(' •')[0]}`;
+$('correr').onclick = comecar; $('continuar').onclick = () => { som.iniciar(); ultimo = 0; mudar('corrida'); };
 for (const k of ['assistido', 'estavel', 'mudo', 'gopro'] as const) { marca(k).checked = op[k]; marca(k).onchange = () => { op[k] = marca(k).checked; som.mudo = op.mudo; imagem.lente = op.gopro && !captura; if (k === 'assistido' && estado === 'pausa') treino = true; gravar('pepe-zero.opcoes', op); mostraRec(); }; } som.mudo = op.mudo; imagem.lente = op.gopro && !captura || url.has('gopro');
 marca('leve').checked = leve; marca('leve').onchange = () => { op.leve = marca('leve').checked; gravar('pepe-zero.opcoes', op); 
   // a escolha no menu vale mais que ?leve ou ?alto: tira os dois do endereço e mantém o resto
@@ -52,7 +56,7 @@ marca('leve').checked = leve; marca('leve').onchange = () => { op.leve = marca('
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (estado === 'corrida' || estado === 'inspecao') if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (e.repeat) return; teclas.add(k);
   if (k === 'escape') { if (estado === 'corrida') mudar('pausa'); else if (estado === 'pausa') { ultimo = 0; mudar('corrida'); } else if (estado === 'inspecao') { mudar('menu'); $('estado').textContent = 'Pronto.'; } }
-  if (k === 'r' && (estado === 'corrida' || estado === 'fim' || estado === 'pausa')) largar();
+  if (k === 'r' && (estado === 'corrida' || estado === 'fim' || estado === 'pausa')) comecar();
   if (k === 't' && estado === 'corrida') voltar(); if (estado === 'inspecao') { if (k === 'v') cima = !cima; if (k === 'b') largar(inspS, 4); }
 });
 addEventListener('keyup', e => teclas.delete(e.key.toLowerCase())); const saiu = () => { teclas.clear(); if (estado === 'corrida' && !captura) mudar('pausa'); }; addEventListener('blur', saiu); document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); });
@@ -60,6 +64,14 @@ let voltaS = -99;
 /** Volta ao último ponto seguro. Se o jogador trava de novo ali perto, recua mais 8 m. */
 function voltar() { preso = 0; const s = Math.abs(bike.seguroS - voltaS) < 3 && bike.proj.s < voltaS + 14 ? Math.max(-4.3, voltaS - 8) : bike.seguroS; voltaS = s; bike.por(s, s > 6 ? 5 : 0); guarda(); quedaT = 0; camY = bike.y; corpoV = corpoZ = 0; aviso(''); if (largou) quedas++; }
 const tem = (...k: string[]) => k.some(x => teclas.has(x));
+/** No toque a bike pedala sozinha enquanto nenhum freio está apertado: sobra um polegar para a direção e outro para os freios. */
+const pedala = () => tem('w', 'arrowup') || (toque && !tem('s', ' ', 'arrowdown'));
+document.body.classList.toggle('no-toque', toque);
+for (const b of document.querySelectorAll<HTMLButtonElement>('#toque [data-tecla]')) { const k = b.dataset.tecla === 'espaco' ? ' ' : b.dataset.tecla!, solta = () => { teclas.delete(k); b.classList.remove('apertado'); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); teclas.add(k); b.classList.add('apertado'); }); for (const f of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(f, solta); b.addEventListener('contextmenu', e => e.preventDefault()); }
+$('toque-pausa').onclick = () => mudar('pausa'); $('toque-voltar').onclick = () => { if (estado === 'corrida') voltar(); };
+// dentro do site o jogo mora em /jogar/, e o menu ganha o caminho de volta
+if (/\/jogar\/(index\.html)?$/.test(location.pathname)) $('site').hidden = false;
 // Botões do mouse: esquerdo freia na frente, direito atrás. Soltar fora da tela também libera.
 const tela = $('tela'); tela.addEventListener('contextmenu', e => { if (estado === 'corrida') e.preventDefault(); });
 tela.addEventListener('mousedown', e => { if (estado !== 'corrida' || (e.button !== 0 && e.button !== 2)) return; e.preventDefault(); teclas.add(e.button === 0 ? 'mouse-frente' : 'mouse-tras'); });
@@ -67,7 +79,7 @@ addEventListener('mouseup', e => { if (e.button === 0) teclas.delete('mouse-fren
 const barras = [[$('pressao-frente'), 'frente'], [$('pressao-tras'), 'tras']] as const;
 /** Quanto cada manete está apertado; a barra muda de cor quando a roda trava. */
 const mostrarFreios = () => { for (const [b, k] of barras) { b.style.transform = `scaleX(${bike[k].pressao.toFixed(3)})`; b.classList.toggle('travada', bike[k].bloqueio > .6); } };
-function comando(dt: number): Comando { const alvo = (tem('d', 'arrowright') ? 1 : 0) - (tem('a', 'arrowleft') ? 1 : 0); /* o peso da bike já segura o movimento na física; aqui só tira o degrau da tecla */ direcao += (alvo - direcao) * Math.min(1, dt * 20); const f = tem('arrowdown') ? 1 : 0; return { pedal: tem('w', 'arrowup') ? 1 : 0, direcao, dianteiro: +tem('s', 'mouse-frente'), traseiro: +tem(' ', 'mouse-tras'), freio: Math.max(f, op.assistido ? freioAssistido(bike) : 0) }; }
+function comando(dt: number): Comando { const alvo = (tem('d', 'arrowright') ? 1 : 0) - (tem('a', 'arrowleft') ? 1 : 0); /* o peso da bike já segura o movimento na física; aqui só tira o degrau da tecla */ direcao += (alvo - direcao) * Math.min(1, dt * 20); const f = tem('arrowdown') ? 1 : 0; return { pedal: pedala() ? 1 : 0, direcao, dianteiro: +tem('s', 'mouse-frente'), traseiro: +tem(' ', 'mouse-tras'), freio: Math.max(f, op.assistido ? freioAssistido(bike) : 0) }; }
 const NOMES: Record<string, string> = { tronco: 'Pegou a árvore', aterrissagem: 'Recepção forte demais', tombo: 'Capotou', frente: 'Perdeu a frente', fora: 'Saiu da pista' };
 /** real: tempo que passou de verdade desde o último quadro. A física simula no máximo 0,1 s por quadro; numa travada o resto entra só no relógio, para não dar vantagem. */
 function corrida(real: number) {
@@ -75,7 +87,7 @@ function corrida(real: number) {
   const dt = Math.min(real, .1), perdido = real - dt, corria = largou; if (corria) crono += perdido; acum += dt;
   while (acum >= DT) { acum -= DT; const ar = bike.noAr; guarda(); bike.passo(comando(DT)); if (ar > .15 && !bike.noAr) { golpe = Math.min(.12, bike.impacto * .02); som.batida(bike.impacto); }
     if (!largou && bike.proj.s > -3.2) { largou = true; aviso(''); } if (largou) crono += DT;
-    if (largou) { const antes = preso; preso = bike.vel < .5 && tem('w', 'arrowup') ? preso + DT : 0; if (preso > 1.5 && antes <= 1.5) aviso('Travou? T volta ao último ponto seguro'); if (!preso && antes > 1.5) aviso(''); }
+    if (largou) { const antes = preso; preso = bike.vel < .5 && pedala() ? preso + DT : 0; if (preso > 1.5 && antes <= 1.5) aviso(toque ? 'Travou? Toque em Voltar' : 'Travou? T volta ao último ponto seguro'); if (!preso && antes > 1.5) aviso(''); }
     if (bike.queda) { quedaT = 1; aviso(NOMES[bike.queda]); break; }
     if (prox < parciais.length && bike.proj.s >= sDeT(parciais[prox])) { minhas.push(crono); const r = recorde(); if (!treino) { const d = r ? crono - r.parciais[prox] : NaN; $('parcial').textContent = `Parcial ${prox + 1}  ${fmt(crono)}${Number.isFinite(d) ? `  ${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(2).replace('.', ',')}` : ''}`; } prox++; }
     if (bike.proj.s >= sDeT(tChegada)) { const r = recorde(), novo = !treino && (!r || crono < r.total); if (novo) gravar(chaveRec(), { total: crono, parciais: minhas }); mudar('fim'); $('estado').textContent = treino ? `Trecho em ${fmt(crono)}. Treino não vale recorde.` : `${fmt(crono)}${novo ? ', recorde neste modo' : ''}. Quedas: ${quedas}.`; aviso(''); break; } }

@@ -20,3 +20,18 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:20px 0 0;font
 #freios span{background:#15110cbf;width:82px;height:6px;border-radius:4px;overflow:hidden}
 #freios i{display:block;background:#fff5d5;height:100%;transform-origin:left;transform:scaleX(0)}
 #freios i.travada{background:#ff762e}
+
+#site{display:inline-block;margin-bottom:18px;color:#d9c7ae;font-size:16px;text-underline-offset:3px}
+.so-toque{display:none}.no-toque .so-toque{display:block}.no-toque dl,.no-toque details,.no-toque #freios{display:none}
+.no-toque{position:fixed;inset:0;overscroll-behavior:none}.no-toque #tela{touch-action:none}
+#toque{position:fixed;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#toque div{position:absolute;display:flex;gap:10px}
+#toque button{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;text-align:center;background:#17130f73;border-color:#f3eadb59;font-weight:600;line-height:1.1}
+#toque .direcao,#toque .manetes{bottom:calc(20px + env(safe-area-inset-bottom))}
+#toque .direcao{left:calc(16px + env(safe-area-inset-left))}#toque .manetes{right:calc(16px + env(safe-area-inset-right))}
+#toque .direcao button,#toque .manetes button{width:clamp(70px,19.5vmin,92px);height:clamp(76px,22vmin,100px);padding:0;border-radius:12px;font-size:15px}#toque .direcao button{font-size:26px}
+#toque .apertado{background:var(--barro);border-color:var(--barro)}
+#toque .cantos{right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top))}#toque .cantos button{min-height:44px;font-size:15px}
+.no-toque .vel{right:auto;bottom:auto;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top))}.no-toque .vel b{font-size:40px}.no-toque .vel small{font-size:14px}
+.no-toque .tempo{left:calc(16px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top))}.no-toque .tempo b{font-size:30px}.no-toque .tempo span{font-size:15px}
+.no-toque #aviso{font-size:22px;width:80vw}.no-toque #menu section{padding:26px 24px}.no-toque h1{font-size:54px}
