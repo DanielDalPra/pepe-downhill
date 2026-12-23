@@ -144,6 +144,23 @@ Diferenças que ainda se veem: as folhas são maiores e menos finas que as reais
 
 O que pesava era a quantidade de desenhos: cerca de 1.100 por quadro. Árvores, pedras, folhas e brita agora são um desenho por tipo (`src/cena/banco.ts`), o chão usa blocos de 32 m com menos detalhe a mais de 72 m, e a sombra só redesenha o que alcança o trecho. São cerca de 270 desenhos, e o tempo de processador caiu de 9,5 para 4 a 5 ms. O modo leve também perdeu folhagem de fundo e relevo das folhas, e teve a luz corrigida.
 
+## Noite de 22 para 23/12/2026
+
+- **Bikes.** Refeitas no Blender a partir de fotos de referência, que não estão no repositório. A suspensão é um mecanismo de barras calculado: a roda sobe no arco certo e o amortecedor encurta junto. A placa ficou só na Kona. Não há logotipo de marca.
+- **Piloto.** Um corpo só, com ossos, que agacha, pedala e inclina com a bike. Na queda ele solta a bike e cai por conta própria; a câmera sai do capacete e, no mato, filma da beira da pista.
+- **Som.** Todo sintetizado no navegador, sem gravação de ninguém: pneu por tipo de chão, catraca no ritmo dos dentes, vento, pouso, galho, chuva, trovão e boi. O espectro foi comparado com o da run gravada (diferença máxima de 5,9 dB até 4 kHz). Medir não é ouvir: o julgamento de ouvido falta.
+- **Chuva e lama.** As poças são um mapa só, usado por física, chão, respingo, lente e som. Freando, 7,7 m no seco viram 8,9 m na lama; uma descida fica cerca de 9% mais lenta. Os valores de aderência são hipótese, não medida.
+- **Piazada.** Três pilotos de computador que só usam os comandos do jogador. Eles esperam quem fica para trás até o segundo 108 da run; dali em diante, cada um por si. Os jeitos de pilotar são invenção.
+- **Boi.** Aconteceu na pista, segundo Daniel e um vídeo no Instagram. O lugar no jogo (metro 94, campo aberto) foi escolhido por ter espaço e visão, não por ser o ponto real.
+- **Voltar com T.** Ficar preso várias vezes no mesmo ponto agora recua 8 m a mais a cada vez. Antes, quem chegava devagar no Duplo 1 com lama não saía mais dali.
+
+| Conferência | Resultado |
+|---|---|
+| 30 descidas com três jeitos de pilotar, cinco opções de bike, seco e lama | todas chegaram ao fim. Medroso 175 a 204 s, mediano 130 a 141 s, pro 119 a 134 s |
+| Quedas nessas descidas | medroso até 2, mediano até 1, pro 1 ou 2 por descida, sempre em árvore: ele anda a 98% do limite com freio de tecla, tudo ou nada |
+| Quadros por segundo em 1600x900 | jumpline 141, mata 143, corredor 144, descampado 144; 99% dos quadros em até 7,1 ms |
+| Chuva, fim de tarde e quatro bikes juntas | 140 em média, 99% em até 7,1 ms, um engasgo de 42 ms |
+
 ## O que foi testado
 
 Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.

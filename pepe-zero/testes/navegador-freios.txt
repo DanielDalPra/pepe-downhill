@@ -1,8 +1,8 @@
-ok    S: aperta só o dianteiro, a barra acompanha e soltar libera | frente 0.91 (barra 0.91), trás 0.00 (barra 0.00), 9 → 6.9 m/s
-ok    Espaço: aperta só o traseiro, a barra acompanha e soltar libera | frente 0.00 (barra 0.00), trás 0.93 (barra 0.93), 9 → 8.1 m/s
-ok    espaço segurado trava a roda e a barra avisa | travada 0.97
-ok    clique esquerdo: aperta só o dianteiro, a barra acompanha e soltar libera | frente 0.93 (barra 0.93), trás 0.00 (barra 0.00), 9 → 6.6 m/s
-ok    clique direito: aperta só o traseiro, a barra acompanha e soltar libera | frente 0.00 (barra 0.00), trás 0.93 (barra 0.93), 9 → 8.2 m/s
-ok    Seta: aperta os dois freios, a barra acompanha e soltar libera | frente 0.97 (barra 0.97), trás 0.97 (barra 0.97), 9 → 6.2 m/s
+ok    S: aperta só o dianteiro, a barra acompanha e soltar libera | frente 0.93 (barra 0.93), trás 0.00 (barra 0.00), 9 → 6.7 m/s
+ok    Espaço: aperta só o traseiro, a barra acompanha e soltar libera | frente 0.00 (barra 0.00), trás 0.94 (barra 0.94), 9 → 8.1 m/s
+ok    espaço segurado trava a roda e a barra avisa | travada 0.96
+ok    clique esquerdo: aperta só o dianteiro, a barra acompanha e soltar libera | frente 0.92 (barra 0.92), trás 0.00 (barra 0.00), 9 → 6.8 m/s
+ok    clique direito: aperta só o traseiro, a barra acompanha e soltar libera | frente 0.00 (barra 0.00), trás 0.93 (barra 0.93), 9 → 8.1 m/s
+ok    Seta: aperta os dois freios, a barra acompanha e soltar libera | frente 0.98 (barra 0.98), trás 0.98 (barra 0.98), 9 → 6.0 m/s
 ok    seta não trava nenhuma roda
 ok    freio da frente preso na curva: perde a frente e volta ao ponto seguro | frente, aviso "Perdeu a frente"

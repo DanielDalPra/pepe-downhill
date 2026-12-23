@@ -21,6 +21,8 @@ const ROUPA: Record<Modelo, { camisa: number; roupa: object }> = {
 };
 /** Lugar de cada um no gate, à frente do jogador, e a espera para sair. */
 const GRADE = [[.6, 0, 0], [-1.2, -.75, .12], [-1.2, .75, .3]] as const;
+/** Quantos metros à frente do jogador cada um costuma andar. */
+const LUGAR = [7, -5, 1.5];
 interface Amigo { nome: string; b: Bike; c: Computador; m: Bike3D; g: Gravador; v: Volta; sai: number; caiu: number; preso: number; linha: number; coragem: number; fim: number; fita?: Fita; acaba: number }
 export class Piazada {
   gente: Amigo[] = []; ativa = false; private t = 0;
@@ -36,8 +38,8 @@ export class Piazada {
     if (!this.ativa) return; if (saiu) this.t += DT;
     for (const a of this.gente) {
       const b = a.b, gap = b.proj.s - eu.proj.s, e = a.c.e; if (a.caiu > 0) { if ((a.caiu -= DT) <= 0) { b.por(a.v.ponto(b), 5); a.m.soltar(false); } else b.passo({ pedal: 0, direcao: 0, freio: 0 }); if (saiu && !a.fim) a.g.anotar(crono, b); continue; }
-      // quem abriu muito espera um pouco, para a turma descer junta; quem ficou para trás anda no limite
-      e.coragem = a.coragem * (gap > 22 ? .8 : gap < -12 ? 1.06 : 1); e.teto = gap > 34 ? 7 : gap > 22 ? 9.5 : 99;
+      // cada um gosta de um lugar na fila e espera a turma ali; no fim da pista ninguém espera mais e é cada um por si
+      const sobra = gap - LUGAR[this.gente.indexOf(a)], solto = eu.proj.s > sDeT(108); e.coragem = a.coragem * (solto ? 1 : sobra > 5 ? .85 : sobra < -14 ? 1.05 : 1); e.teto = solto || sobra < 3 ? 99 : sobra > 16 ? Math.max(4.5, eu.vel * .8) : Math.max(6, eu.vel + .3);
       // sem encostar: quem está atrás escolhe o lado livre e alivia se não couber
       let l = a.linha, freio = 0; for (const o of [eu, ...this.gente.filter(q => q !== a).map(q => q.b)]) { const d = o.proj.s - b.proj.s; if (d > -.6 && d < 4.5 && Math.abs(o.proj.l - b.proj.l) < 1 && !o.noAr) { l = o.proj.l > 0 ? o.proj.l - 1.05 : o.proj.l + 1.05; if (d < 2.6 && d > .3 && Math.abs(o.proj.l - b.proj.l) < .7 && b.vel > o.vel - .3) freio = .55; } }
       const m = this.terreno.larg(b.proj.s) / 2 - .35; e.linha += (Math.max(-m, Math.min(m, l)) - e.linha) * DT * 2.2;

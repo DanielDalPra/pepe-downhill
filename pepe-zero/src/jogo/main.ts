@@ -77,11 +77,11 @@ const manobras = new Manobras(), piazada = new Piazada(terreno, acervoLeve, gent
 function chamaPiazada() { if (!op.piazada) { turma = ''; piazada.esconder(); return; } if (turma === op.bike) return; const quero = turma = op.bike; piazada.preparar(quero).catch(() => { if (turma === quero) turma = ''; }); }
 function mostraManobra(n: string, p: number) { const e = $('manobra'), s = document.createElement('small'); s.textContent = `+${p}`; e.replaceChildren(n, s); e.classList.remove('vai'); void e.offsetWidth; e.classList.add('vai'); som.evento({ tipo: 'acorde', forca: Math.min(.55, .2 + p / 900), tom: p > 500 ? 12 : p > 250 ? 7 : 5 }); }
 /** Na queda a câmera sai do capacete, recua e acompanha o corpo rolando. */
-const alvoT = new THREE.Vector3(), camT = new THREE.Vector3(); let filmando = false;
+const alvoT = new THREE.Vector3(), camT = new THREE.Vector3(); let filmando = false, noMato = false;
 const tombando = () => quedaT > 0 && (estado === 'corrida' || estado === 'pausa');
 function filmaTombo(c: THREE.PerspectiveCamera, b: Quadro, dt: number) {
-  const m = modelo.caido, x = m?.x ?? b.x, y = m?.y ?? b.y + .5, z = m?.z ?? b.z; if (!filmando) { filmando = true; alvoT.set(x, y, z); camT.set(b.x - Math.sin(b.yaw) * 3.1 + Math.cos(b.yaw) * 1.2, b.y + 1.5, b.z + Math.cos(b.yaw) * 3.1 + Math.sin(b.yaw) * 1.2); }
-  alvoT.lerp(perto3.set(x, y, z), 1 - Math.exp(-dt * 9)); perto3.copy(camT).sub(alvoT); perto3.y = 0; const d = perto3.length() || 1; if (d > 2.9) camT.addScaledVector(perto3, (2.9 - d) / d * (1 - Math.exp(-dt * 11))); camT.y += (Math.max(alvoT.y + 1, terreno.malha(camT.x, camT.z) + .7) - camT.y) * (1 - Math.exp(-dt * 5)); c.position.copy(camT); if (c.fov !== 56) { c.fov = 56; c.updateProjectionMatrix(); } c.lookAt(alvoT);
+  const m = modelo.caido, x = m?.x ?? b.x, y = m?.y ?? b.y + .5, z = m?.z ?? b.z; if (!filmando) { filmando = true; alvoT.set(x, y, z); camT.set(b.x - Math.sin(b.yaw) * 3.1 + Math.cos(b.yaw) * 1.2, b.y + 1.5, b.z + Math.cos(b.yaw) * 3.1 + Math.sin(b.yaw) * 1.2); /* no mato as folhas tapam tudo: filma da beira da pista */ noMato = Math.abs(b.proj.l) > terreno.larg(b.proj.s) / 2 - .1; if (noMato) { const p = ponto(b.proj.s - 2.4, Math.sign(b.proj.l) * .25); camT.set(p.x, terreno.malha(p.x, p.z) + 1.7, p.z); } }
+  alvoT.lerp(perto3.set(x, y, z), 1 - Math.exp(-dt * 9)); perto3.copy(camT).sub(alvoT); perto3.y = 0; const d = perto3.length() || 1; const longe = noMato ? 4.6 : 2.9; if (d > longe) camT.addScaledVector(perto3, (longe - d) / d * (1 - Math.exp(-dt * 11))); camT.y += (Math.max(alvoT.y + (noMato ? 1.7 : 1), terreno.malha(camT.x, camT.z) + (noMato ? 1.6 : .7)) - camT.y) * (1 - Math.exp(-dt * 5)); c.position.copy(camT); if (c.fov !== 56) { c.fov = 56; c.updateProjectionMatrix(); } c.lookAt(alvoT);
 }
 const perto3 = new THREE.Vector3();
 const aviso = (s: string) => { $('aviso').textContent = s; };
@@ -176,7 +176,13 @@ let replay: { run: { nome: string; total: number; bike: Pintura }; fita: Fita; p
 const perto = new Perseguicao(terreno), deFora = () => replay ? CAMERAS[qualCamera] !== 'capacete' : tombando();
 /** De fora não existe lente de capacete nem borrão de cabeça girando. */
 function ajustaImagem() { imagem.lente = (op.gopro && !captura || url.has('gopro')) && !deFora(); imagem.semBorrao = deFora(); }
-function montaCamera() { if (!replay) return; const c = CAMERAS[qualCamera], r = replay; perto.soltar(); corteCam = true; r.filma = c === 'paparazzi' ? (k, b, dt) => { if (r.pap.filmar(k, b, r.t, dt)) corteCam = true; } : c === 'atrás' ? (k, b, dt) => perto.filmar(k, b, dt) : undefined; if (c === 'capacete') { cam.fov = 100; cam.updateProjectionMatrix(); } $('fim-camera').textContent = `Câmera: ${c}`; ajustaImagem(); }
+/** Os três planos da briga no replay: a chegada, o café e a saída. [de, lateral, adiante, altura, alvo lateral, alvo adiante, alvo altura, abertura] */
+const PLANOS = [[-1.2, 3.6, 5.6, 1.7, -.2, -1.5, 1.05, 52], [3.4, -3.2, -4, 1.75, .35, -1.35, 1.2, 40], [8.5, 4.6, -7.5, 2.3, -2.4, 0, .9, 52], [14.2]]; let plano = -1;
+function filmaBoi(k: THREE.PerspectiveCamera, r: { t: number; boi?: number }) {
+  const tc = r.boi === undefined || r.boi < 0 ? -9 : r.t - r.boi, i = PLANOS.filter(q => tc >= q[0]).length - 1, antes = plano; plano = i >= 0 && i < 3 ? i : -1; if (plano !== antes) corteCam = true; if (plano < 0) return false;
+  const [de, l, f, y, al, af, ay, fov] = PLANOS[i], o = boiada!.centro, g = terreno.malha(o.x, o.z), c = Math.cos(o.h), s = Math.sin(o.h), v = (tc - de) * .07, lx = l - Math.sign(l) * v; k.position.set(o.x + c * lx + s * f, g + y, o.z + s * lx - c * f); k.lookAt(o.x + c * al + s * af, g + ay, o.z + s * al - c * af); if (k.fov !== fov) { k.fov = fov; k.updateProjectionMatrix(); } return true;
+}
+function montaCamera() { if (!replay) return; const c = CAMERAS[qualCamera], r = replay; perto.soltar(); corteCam = true; r.filma = c === 'paparazzi' ? (k, b, dt) => { if (filmaBoi(k, r)) return; if (r.pap.filmar(k, b, r.t, dt)) corteCam = true; } : c === 'atrás' ? (k, b, dt) => perto.filmar(k, b, dt) : undefined; if (c === 'capacete') { cam.fov = 100; cam.updateProjectionMatrix(); } $('fim-camera').textContent = `Câmera: ${c}`; ajustaImagem(); }
 function trocaCamera() { qualCamera = (qualCamera + 1) % CAMERAS.length; montaCamera(); }
 function pausaReplay() { if (replay) { replay.pausa = !replay.pausa; $('fim-pausa').textContent = replay.pausa ? 'Continuar' : 'Pausar'; } }
 function pula(s: number) { if (!replay) return; replay.t = Math.max(0, Math.min(replay.fita.dura, replay.t + s)); replay.espera = 0; particulas.limpar(); perto.soltar(); corteCam = true; }

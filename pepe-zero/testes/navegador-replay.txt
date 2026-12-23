@@ -3,19 +3,19 @@ ok    fita dura o tempo da run | 109.13 de 109.17 s
 ok    diferença para o fantasma: contra si mesma é zero | máx 0.012 s
 ok    volta com T vira corte, sem a bike atravessar a pista | 1 corte(s)
 ok    paparazzi, run rápida: cobre a run inteira | 37 tomadas de 1.8 a 3.8 s
-ok    paparazzi, run rápida: sem morro nem tronco na frente | 99% do tempo, pior tomada 88%, escolha em 103 ms
+ok    paparazzi, run rápida: sem morro nem tronco na frente | 99% do tempo, pior tomada 88%, escolha em 87 ms
 ok    paparazzi, run lenta com T: cobre a run inteira | 41 tomadas de 1.9 a 3.9 s
-ok    paparazzi, run lenta com T: sem morro nem tronco na frente | 100% do tempo, pior tomada 88%, escolha em 109 ms
+ok    paparazzi, run lenta com T: sem morro nem tronco na frente | 100% do tempo, pior tomada 88%, escolha em 93 ms
 ok    placar vazio explica o que fazer
 ok    placar ordena e segura dez | lugares 1, 1, 3 4 5 6 7 8 9 10 0
 ok    placar continua depois de recarregar | 1Rápida1:49,17Replay / 2Lenta2:05,15Replay / 3Extra 02:10,15Replay
 ok    digitar o nome não larga a corrida
 ok    fantasma é a melhor run do piloto | {"nome":"Rápida","total":109.17083333331621,"visivel":true,"x":0,"z":-10.812179565429688}
-ok    fantasma corre na pista, com a diferença na tela | Fantasma +0,3 s
+ok    fantasma corre na pista, com a diferença na tela | Fantasma +0,4 s
 ok    na pausa o fantasma para
 ok    treino não tem fantasma
 ok    no fim da corrida o replay começa sozinho | 0.4 s de fita
-ok    replay do placar anda | 0.41 → 1.43 s
+ok    replay do placar anda | 0.44 → 1.46 s
 ok    espaço pausa
 ok    C troca a câmera
 ok    Esc volta ao menu
