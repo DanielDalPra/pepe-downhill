@@ -81,6 +81,16 @@ O trackwalk mostra terra lavada, lonas nos apoios e fita de isolamento. Esses da
 - A suspensão usa até 18 dos 20 cm na primeira parte da pista, e o garfo e a traseira se mexem no modelo.
 - O teste de freio mudou: dentro dos apoios a volta sem freio também gira, então lá passou a valer a derrapagem. Fora deles os limites são os mesmos.
 
+## Largada, relógio e testes
+
+- R em queda, pausa, corrida ou chegada começa limpo. Antes, na queda, o relógio andava até 1 s com a bike no gate. Cair ou usar T antes da linha também não conta mais.
+- A opção Gráficos leves vale mais que `?leve` e `?alto`; os outros parâmetros do endereço ficam.
+- Numa travada o relógio agora conta o tempo inteiro. Antes, uma de 300 ms contava 0,11 s e uma de 1 s contava 0,10 s. A física continua simulando no máximo 0,1 s por quadro. Pausa, perda de foco, aba escondida e espera no gate não contam; mais de 2 s sem quadro vira pausa.
+- Nas curvas de 68, 73 e 109 s a bike não oscila sozinha: com comando constante o giro muda no máximo 21°/s em 50 ms e quase nunca inverte. As trocas de lado vinham das teclas do roteiro. A pilotagem ali não foi mexida.
+- Pedra encostada na curva contava como parede de apoio e empurrava a bike. Agora só a terra conta. Ao lado da mureta da curva 1 o apoio falso caiu de 0,48 para 0,02.
+- No pouso, a cabeça descia até 110 mm em um quadro só. Agora desce em uns 40 ms, até 37 mm por quadro.
+- Os testes provam o pouso na recepção, medem o freio virando para dentro e para fora, registram as quedas por setor e saem com erro quando algo falha. Chegar ao fim e fazer volta limpa são resultados separados. No teclado a volta limpa é só registro, porque o roteiro varia com o ritmo da máquina; quem reprova por queda é a física.
+
 ## Gráficos
 
 Terra, casca, madeira, pedras, galhos e plantas partem de material escaneado do Poly Haven, de domínio público (CC0): `red_laterite_soil_stones`, `red_mud_stones`, `sparse_grass`, `forest_leaves_03`, `jolcham_oak_bark_01`, `hinoki_planks`, `rock_moss_set_02`, `root_cluster_01`, `dry_branches_medium_01`, `tree_small_02`, `island_tree_02`, `fern_02`, `shrub_02`, `grass_medium_01`, `grass_medium_02` e `weed_plant_02`. As árvores foram montadas para este jogo com fotos dos galhos escaneados.
@@ -109,6 +119,8 @@ Ryzen 7 5700X, RTX 4060, Windows 10, Chrome sem janela visível, 1600×900.
 | Duplo 1 e Duplo 2 | curtos a 25 km/h, vencidos a 40 km/h |
 | Corredor estreito | passou sem queda |
 | Descida completa por teclado, com freio assistido | uma até a estrada com a física atual, em cerca de 110 s, com 1 a 4 quedas conforme a rodada |
+| Recepção dos saltos | a bike pousa na recepção e segue de pé em todos: mesas de 6 a 8 m/s, Duplo 1 de 10 a 11, Duplo 2 de 9 a 10, mesa isolada de 9 a 11, rampa cinza de 7 a 8 |
+| Freio nas curvas, giro a mais fora de apoio (90% dos pontos) | toque: 4° para dentro, 5° para fora (limite 10°); freada longa: 13° para dentro, 14° para fora (limite 25°) |
 | Descida completa na simulação de física | 103 s sem queda; a run leva cerca de 112 s |
 | Quadros por segundo, com outros programas ocupando a placa; entre parênteses, 99% dos quadros em até (meta: 16,8 ms) | jumpline 105 (14 ms); mata 91 (27,9 ms); corredor 131 (20,8 ms); descampado 113 (27,7 ms). **Não passou em: mata, corredor, descampado** |
 | Custo do quadro contra a versão anterior, alternando as duas em 8 pontos | normal: 0,5 a 3,3 ms mais leve; gráficos leves: 1,3 a 6,8 ms mais leve |
@@ -118,6 +130,10 @@ As teclas foram apertadas por um roteiro, não por uma pessoa. Os quadros por se
 
 ## Pendências
 
+- A 6 ou 7 m/s a bike cai no vão do Duplo 1 (e a 6 m/s no do Duplo 2) e para; é preciso usar T.
+- Virando para fora numa curva com apoio, o pior ponto escorrega 41° com freio e 32° sem. É raro (90% dos pontos ficam em até 16°) e não foi corrigido.
+- Na curva de 109 s ainda há um quadro com 37 mm de descida da cabeça.
+- Falta medir quadros por segundo depois da junção com a branch de gráficos.
 1. Daniel testar a nova bike e dizer o que ainda falta.
 2. Uma medida real para corrigir a escala. O comprimento da pista num registro de GPS basta.
 3. Assistir ao vídeo das obras inteiro e conferir a época.

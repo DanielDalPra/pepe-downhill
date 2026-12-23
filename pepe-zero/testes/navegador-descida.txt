@@ -1,3 +1,7 @@
-ok    descida completa no teclado até a estrada | 110.65 s, quedas 2, voltas com T 0, t 121.2
+ok    chega ao fim no teclado | 113.31 s, t 121.2
+info  volta limpa no teclado: não | quedas 2, voltas com T 0
+info  quedas no setor 10. Curva 2: 1 | tronco em 43.9 s, desvio 3.7 m, 45 km/h
+info  quedas no setor 14. Rock garden 1: 1 | tronco em 57.2 s, desvio 6.1 m, 14 km/h
+ok    o jogo conta as mesmas quedas do roteiro | 2 e 2
 ok    recorde guardado neste modo
 ok    R recomeça depois da chegada

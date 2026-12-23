@@ -41,7 +41,7 @@ O jogo baixa a nitidez sozinho se a placa de vídeo não acompanhar. Para comput
 ## Testes
 
 - `npm run teste`: física, colisão, sentido das curvas e descida completa, sem navegador.
-- `npm run jogar -- capturas basico`: joga pelo teclado no Chrome. Partes: `basico`, `saltos`, `descida` e `quadros`. Precisa do `npm run dev` ligado. Se o Chrome estiver em outro lugar, informe o caminho na variável `CHROME`.
+- `npm run jogar -- capturas basico`: joga pelo teclado no Chrome. Partes: `estado`, `opcoes`, `relogio`, `basico`, `saltos`, `descida` e `quadros`. Sai com código 1 se algo falhar. Precisa do `npm run dev` ligado. Se o Chrome estiver em outro lugar, informe o caminho na variável `CHROME`.
 
 Os scripts Python em `ferramentas/` refazem a medição do vídeo e pedem `numpy`, `opencv-python-headless` e a run em MP4, que não está no repositório.
 

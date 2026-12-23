@@ -1,0 +1,2 @@
+ok    ?leve: a escolha no menu vale depois de recarregar | antes true, depois false, sem parâmetro false, endereço /?x=1
+ok    ?alto: a escolha no menu vale depois de recarregar | antes false, depois true, sem parâmetro true, endereço /?x=1

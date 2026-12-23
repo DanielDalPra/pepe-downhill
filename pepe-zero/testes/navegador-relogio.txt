@@ -1,0 +1,6 @@
+ok    travada no cronômetro: sem travada | passou 1.120 s, relógio 1.121 s, bike andou 8.0 m
+ok    travada no cronômetro: uma de 300 ms | passou 1.413 s, relógio 1.412 s, bike andou 8.6 m
+ok    travada no cronômetro: cinco de 300 ms | passou 2.585 s, relógio 2.588 s, bike andou 11.3 m
+ok    travada no cronômetro: uma de 1,5 s | passou 2.613 s, relógio 2.613 s, bike andou 8.6 m
+ok    recepção: a cabeça não salta de um quadro para o outro | Mesa 1 31 mm em 1 pouso(s), Duplo 1 25 mm em 1 pouso(s), Mesa isolada 26 mm em 1 pouso(s), Duplo 2 22 mm em 1 pouso(s) (limite 35 mm a 144 Hz)
+ok    5 s sem quadro vira pausa, sem contar tempo
